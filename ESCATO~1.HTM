@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Escatologia Cristã Protestante</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#06060f;--bg2:#0d0d1a;--bg3:#12122a;--border:#1e1e3a;--text:#e2e2f0;--muted:#8888aa}
+body{background:var(--bg);color:var(--text);font-family:Georgia,serif;min-height:100vh;overflow-x:hidden}
+header{text-align:center;padding:40px 20px 20px;background:linear-gradient(180deg,#0a0a1f,transparent)}
+header h1{font-size:clamp(1.4rem,3vw,2.4rem);letter-spacing:.08em;color:#fff;text-shadow:0 0 40px rgba(150,100,255,.5);font-weight:400}
+header p{color:var(--muted);margin-top:8px;font-size:.9rem;letter-spacing:.12em;text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px;padding:16px 20px;max-width:900px;margin:0 auto}
+.legend-item{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);user-select:none;transition:opacity .2s}
+.legend-item.active{color:var(--text)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 20px 20px}
+.filter-btn{background:var(--bg3);border:1px solid var(--border);color:var(--muted);padding:6px 16px;border-radius:20px;cursor:pointer;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;transition:all .2s;font-family:inherit}
+.filter-btn.active{background:#1a1a3a;border-color:#5555cc;color:#fff}
+#viz-container{width:100%;background:radial-gradient(ellipse at 50% 100%,#0d0d2e,#06060f)}
+#viz-svg{display:block;width:100%;height:auto}
+.arc-path{fill:none;stroke-width:1;opacity:.4;cursor:pointer;transition:opacity .15s,stroke-width .15s}
+.arc-path:hover,.arc-path.hl{opacity:.95;stroke-width:2.5}
+.arc-path.dim{opacity:.07;stroke:#1a1a3a!important}
+.book-label{fill:#3a3a5a;font-size:9px;text-anchor:middle;font-family:monospace;pointer-events:none}
+.book-tick{stroke:#1e1e3a;stroke-width:1}
+#detail-panel{position:fixed;right:-420px;top:0;width:380px;height:100vh;background:#0c0c1e;border-left:1px solid var(--border);padding:24px;overflow-y:auto;transition:right .35s cubic-bezier(.4,0,.2,1);z-index:100}
+#detail-panel.open{right:0}
+#panel-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer}
+#panel-close:hover{color:var(--text)}
+#pbadge{display:inline-block;padding:3px 12px;border-radius:12px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;font-family:monospace}
+#pref{font-size:1.4rem;color:#fff;margin-bottom:4px}
+#ppos{font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+#pverse{font-size:1rem;line-height:1.7;color:#c8c8e8;font-style:italic;border-left:3px solid;padding-left:14px;margin-bottom:20px}
+.ph{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-family:monospace}
+#pctx{font-size:.88rem;line-height:1.75;color:#b0b0cc;margin-bottom:20px}
+#phist{font-size:.85rem;line-height:1.7;color:#9898bb;margin-bottom:20px}
+.ri{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;font-size:.82rem;border-left:3px solid}
+.ri:hover{border-color:#4444aa}
+.ri strong{color:#fff;display:block;margin-bottom:2px}
+.ri span{color:var(--muted);font-size:.78rem}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
+#overlay.show{display:block}
+#tip{position:fixed;background:#111128;border:1px solid #333355;border-radius:8px;padding:8px 12px;font-size:.78rem;color:var(--text);pointer-events:none;z-index:200;display:none;max-width:220px;line-height:1.5}
+#tip strong{color:#fff;display:block;margin-bottom:2px}
+.nav-btns{display:flex;justify-content:center;gap:12px;padding:24px 20px 0;flex-wrap:wrap}
+.nav-btn{background:#1a1a3a;border:1px solid #3333aa;color:#aaaaee;padding:8px 22px;border-radius:20px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+#tls{max-width:960px;margin:60px auto 0;padding:0 20px}
+.tl-meta{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:10px}
+#tl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 32px}
+.tl-tab{background:var(--bg3);border:1px solid var(--border);color:var(--muted);padding:8px 18px;border-radius:20px;cursor:pointer;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-family:inherit;transition:all .2s}
+.tl-tab:hover{border-color:#555577;color:var(--text)}
+.tl-tab.active{background:#1a1a2e;border-color:var(--tc,#5555cc);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--tc,#5555cc) 30%,transparent)}
+#tlc{}
+.tli{display:grid;grid-template-columns:52px 1fr;gap:0 20px}
+.tls{display:flex;flex-direction:column;align-items:center}
+.tln{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:bold;border:2px solid;font-family:monospace;transition:transform .2s}
+.tli:hover .tln{transform:scale(1.1)}
+.tlv{width:2px;flex:1;min-height:20px;opacity:.2}
+.tlc{background:#0d0d1a;border:1px solid #1e1e3a;border-radius:14px;padding:20px 24px;margin-bottom:16px;cursor:pointer;transition:background .2s;border-left:3px solid}
+.tlc:hover{background:#121228}
+.tlp{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;font-family:monospace;margin-bottom:6px}
+.tlt{font-size:1.2rem;color:#fff;margin-bottom:10px;line-height:1.3}
+.tlr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tlrc{background:#11112a;border:1px solid #2a2a4a;border-radius:6px;padding:2px 10px;font-size:.7rem;font-family:monospace;color:#8888cc}
+.tlsm{font-size:.88rem;line-height:1.75;color:#a0a0c0}
+.tlb{display:none;margin-top:16px;border-top:1px solid #1e1e3a;padding-top:16px}
+.tlb.open{display:block}
+.tle{list-style:none;padding:0}
+.tle li{display:flex;gap:10px;margin-bottom:12px;font-size:.85rem;line-height:1.65;color:#9898bb}
+.tle li::before{content:"›";font-size:1.1rem;flex-shrink:0}
+.tle li strong{color:#ccccee}
+.tlq{background:#080818;border-left:3px solid;border-radius:0 8px 8px 0;padding:12px 16px;margin-top:14px;font-style:italic;font-size:.85rem;color:#b0b0d0;line-height:1.7}
+.tlq cite{display:block;margin-top:6px;font-style:normal;font-size:.72rem;font-family:monospace;opacity:.6}
+.tltg{margin-top:14px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-family:monospace;opacity:.5}
+.now{display:inline-flex;align-items:center;gap:6px;background:#0a1a0a;border:1px solid #226622;border-radius:20px;padding:3px 12px;font-size:.68rem;text-transform:uppercase;color:#44cc44;font-family:monospace;margin-bottom:14px}
+.nowd{width:6px;height:6px;border-radius:50%;background:#44cc44;animation:pu 1.5s infinite}
+@keyframes pu{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+#ps{max-width:1100px;margin:40px auto;padding:0 20px 60px}
+.stl{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:10px}
+.pg{margin-bottom:36px}
+.ph2{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.pdot{width:12px;height:12px;border-radius:50%}
+.pn{font-size:1rem;color:#fff}
+.pc{font-size:.8rem;color:var(--muted);margin-left:auto}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.pcard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .2s;border-left:3px solid}
+.pcard:hover{background:var(--bg3);transform:translateY(-1px)}
+.pref{font-size:.9rem;font-weight:bold;color:#fff;margin-bottom:4px}
+.pth{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:monospace}
+.ptx{font-size:.8rem;color:#9898bb;line-height:1.5;font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#2a2a44;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Escatologia Cristã Protestante</h1>
+  <p>Conexões Proféticas — Do Gênesis ao Apocalipse</p>
+</header>
+<div class="legend" id="leg"></div>
+<div class="filters">
+  <button class="filter-btn active" data-f="all">Todas as Posições</button>
+  <button class="filter-btn" data-f="premill">Pré-Milenarismo Histórico</button>
+  <button class="filter-btn" data-f="amill">Amilenarismo</button>
+  <button class="filter-btn" data-f="dispens">Dispensacionalismo</button>
+  <button class="filter-btn" data-f="postmill">Pós-Milenarismo</button>
+</div>
+<div id="viz-container">
+<svg id="viz-svg" viewBox="0 0 1400 520" preserveAspectRatio="xMidYMax meet">
+  <line id="divl" stroke="#1a1a3a" stroke-width="1" stroke-dasharray="4,4"/>
+  <text id="lbl-at" fill="#222244" font-size="9" font-family="monospace" text-anchor="middle" y="510">AT</text>
+  <text id="lbl-nt" fill="#222244" font-size="9" font-family="monospace" text-anchor="middle" y="510">NT</text>
+  <g id="al"></g>
+  <g id="bl"></g>
+</svg>
+</div>
+<div class="nav-btns">
+  <a class="nav-btn" href="#tls">↓ Linha do Tempo</a>
+  <a class="nav-btn" href="#ps">↓ Passagens por Posição</a>
+</div>
+<div id="tls">
+  <div class="tl-meta">Linha do Tempo Profética</div>
+  <h2 style="font-size:1.5rem;color:#fff;font-weight:400;margin:6px 0">O Que Vai Acontecer</h2>
+  <p style="color:var(--muted);font-size:.85rem">Selecione uma posição teológica e clique em cada evento para expandir</p>
+  <div id="tl-tabs"></div>
+  <div id="tlc"></div>
+</div>
+<div id="ps">
+  <div class="stl">Passagens por Posição Teológica</div>
+  <div id="grps"></div>
+</div>
+<div id="tip"></div>
+<div id="overlay"></div>
+<div id="detail-panel">
+  <button id="panel-close">×</button>
+  <div id="pbadge"></div><div id="pref"></div><div id="ppos"></div>
+  <div id="pverse"></div>
+  <p class="ph">Contexto Bíblico</p><div id="pctx"></div>
+  <p class="ph" style="margin-top:16px">Contexto Histórico</p><div id="phist"></div>
+  <p class="ph" style="margin-top:16px">Passagens Relacionadas</p><div id="prel"></div>
+</div>
+<script>
+const THEMES = {
+  secondcoming:{ label:'Segunda Vinda',           color:'#4af0ff' },
+  resurrection:{ label:'Ressurreição',             color:'#ffb347' },
+  israel:      { label:'Restauração de Israel',    color:'#da77ff' },
+  covenant:    { label:'Aliança / Promessas',      color:'#c084fc' },
+  tribulation: { label:'Tribulação / Juízo',       color:'#ff6b6b' },
+  millennium:  { label:'Milênio / Reino',          color:'#4a9eff' },
+  newcreation: { label:'Nova Criação',             color:'#06d6a0' },
+  spirit:      { label:'Espírito / Nova Aliança',  color:'#50fa7b' },
+  antichrist:  { label:'Anticristo / Apostasia',   color:'#ff5e5e' },
+  general:     { label:'Escatologia Geral',        color:'#aaaacc' },
+};
+
+const POSITIONS = {
+  all:     { label:'Todas as Posições',         color:'#ffffff' },
+  premill: { label:'Pré-Milenarismo Histórico', color:'#4a9eff' },
+  amill:   { label:'Amilenarismo',              color:'#50fa7b' },
+  dispens: { label:'Dispensacionalismo',        color:'#ff6b6b' },
+  postmill:{ label:'Pós-Milenarismo',           color:'#ffd93d' },
+};
+
+const BOOKS = [
+  'Gn','Ex','Lv','Nm','Dt','Js','Jz','Rt','1Sm','2Sm',
+  '1Rs','2Rs','1Cr','2Cr','Ed','Ne','Es','Jó','Sl','Pv',
+  'Ec','Ct','Is','Jr','Lm','Ez','Dn','Os','Jl','Am',
+  'Ob','Jn','Mq','Na','Hc','Sf','Ag','Zc','Ml',
+  'Mt','Mc','Lc','Jo','At','Rm','1Co','2Co','Gl','Ef',
+  'Fp','Cl','1Ts','2Ts','1Tm','2Tm','Tt','Fm','Hb','Tg',
+  '1Pe','2Pe','1Jo','2Jo','3Jo','Jd','Ap'
+];
+
+const PASSAGES = [
+  // ── TODAS AS POSIÇÕES ──
+  {id:'gn3',   book:0,  ref:'Gn 3:15',      theme:'secondcoming',pos:'all',
+   verse:'"Porei inimizade entre ti e a mulher, entre a tua semente e o seu seme — ela te ferirá a cabeça, e tu lhe ferirás o calcanhar."',
+   context:'Primeira profecia messiânica da Bíblia (proto-evangelho). A semente da mulher aponta para Cristo, que destruirá Satanás na cruz e na vinda final.',
+   historical:'Todas as escolas reconhecem este texto como ponto de partida do drama redentor. Ireneu (séc. II) já o aplicava a Cristo em sua luta com Satanás.'},
+  {id:'sl2',   book:18, ref:'Sl 2:6-9',      theme:'millennium',  pos:'all',
+   verse:'"Eu fiz meu Rei sobre Sião... pede-me e te darei as nações por herança."',
+   context:'Salmo real messiânico citado no NT mais de 20 vezes. O domínio do Messias sobre as nações é enfatizado por todas as escolas, embora o "como" difira.',
+   historical:'O NT o aplica à ressurreição (At 13:33), exaltação (Hb 1:5) e Segunda Vinda (Ap 19:15). Calvino via cumprimento na era da Igreja; pré-milenaristas, no milênio.'},
+  {id:'sl110', book:18, ref:'Sl 110:1',       theme:'millennium',  pos:'amill',
+   verse:'"Disse o Senhor ao meu Senhor: Assenta-te à minha direita até que eu ponha os teus inimigos por escabelo dos teus pés."',
+   context:'"Até que" implica processo e consumação. Amilenistas: Cristo reina AGORA à direita do Pai. Pré-milenaristas: cumprimento pleno no milênio futuro.',
+   historical:'O salmo mais citado no NT. Pedro usa em At 2:34-35; Paulo em 1Co 15:25 para mostrar que Cristo deve reinar até destruir todos os inimigos.'},
+  {id:'is2',   book:22, ref:'Is 2:2-4',       theme:'millennium',  pos:'all',
+   verse:'"No fim dos dias... as nações afluirão ao monte do Senhor... conversarão as espadas em relhas de arado."',
+   context:'Paz universal escatológica. Pós-milenaristas: a Igreja traz esse reino progressivamente. Pré-milenaristas: cumprimento literal no milênio.',
+   historical:'Mq 4:1-4 repete quase palavra por palavra. Todas as escolas concordam que haverá paz universal; o debate é sobre o timing.'},
+  {id:'is9',   book:22, ref:'Is 9:6-7',       theme:'millennium',  pos:'all',
+   verse:'"Um menino nos nasceu... do crescimento do seu governo não haverá fim, sobre o trono de Davi."',
+   context:'Filho eterno no trono de Davi. Todas as escolas aplicam a Cristo; a diferença está em quando o trono davídico é plenamente cumprido.',
+   historical:'Inauguracionistas veem o reino inaugurado na ressurreição; pré-milenaristas, plenamente realizado no milênio.'},
+  {id:'is26',  book:22, ref:'Is 26:19',        theme:'resurrection',pos:'all',
+   verse:'"Os teus mortos viverão; os meus cadáveres ressuscitarão; os que jazem no pó despertarão."',
+   context:'Uma das mais explícitas promessas de ressurreição física no AT. Base da crença judaica retomada em 1Co 15 e Ap 20.',
+   historical:'Central para a doutrina da ressurreição no Judaísmo do Segundo Templo. Fariseus e saduceus divergiam exatamente aqui.'},
+  {id:'is53',  book:22, ref:'Is 53:4-12',      theme:'secondcoming',pos:'all',
+   verse:'"Ele foi ferido por causa das nossas transgressões... pelo seu castigo fomos sarados."',
+   context:'O Servo Sofredor: base para a expiação vicária. Todas as escolas veem o cumprimento inicial na cruz. Zc 12:10 e Ap 1:7 completam o quadro na Segunda Vinda.',
+   historical:'Texto mais citado no NT sobre a paixão. Atos 8:30-35: Filipe o aplica a Jesus diante do etíope.'},
+  {id:'is65',  book:22, ref:'Is 65:17-25',     theme:'newcreation', pos:'all',
+   verse:'"Eis que crio novos céus e nova terra... neles não haverá mais choro nem clamor."',
+   context:'Nova criação com características terrenas. Pré-milenaristas: isso descreve o milênio. Amilenistas: estado eterno (Ap 21-22).',
+   historical:'2Pe 3:13 e Ap 21:1 ecoam este texto. O debate gira em torno do significado das "características terrenas".'},
+  {id:'jr31',  book:23, ref:'Jr 31:31-34',     theme:'spirit',      pos:'all',
+   verse:'"Firmarei nova aliança com a casa de Israel... porei a minha lei no seu interior e escreverei no seu coração."',
+   context:'A Nova Aliança: base de toda a escatologia do NT. Pré-milenaristas: cumprimento pleno para Israel étnico futuro. Amilenistas: cumprido na Igreja.',
+   historical:'Hb 8:8-12 a cita integralmente — o texto mais longo do AT citado no NT. O debate: "Israel" = Israel étnico ou Igreja?'},
+  {id:'jl2',   book:28, ref:'Jl 2:28-32',      theme:'spirit',      pos:'all',
+   verse:'"Derramarei o meu Espírito sobre toda a carne... o sol se converterá em trevas antes do grande Dia do Senhor."',
+   context:'Pentecostes e sinais escatológicos. Pedro (At 2): cumprimento inicial no Pentecostes. Os sinais cósmicos aguardam cumprimento.',
+   historical:'Jl cumpriu-se inauguralmente em At 2. A questão é se os sinais cósmicos foram metafóricos (70 d.C.) ou literais e futuros.'},
+  {id:'dn2',   book:26, ref:'Dn 2:44-45',      theme:'millennium',  pos:'all',
+   verse:'"O Deus dos céus suscitará um reino que jamais será destruído... esmagará todos aqueles reinos."',
+   context:'Pedra não cortada por mãos: reino de Deus substituindo todos os reinos. Pós-milenaristas: Igreja crescendo. Pré-milenaristas: reino milenial.',
+   historical:'Os quatro metais = Babilônia, Pérsia, Grécia, Roma. O "quando" da pedra é o grande debate escatológico.'},
+  {id:'dn7',   book:26, ref:'Dn 7:13-14',      theme:'secondcoming',pos:'all',
+   verse:'"Via nas visões... eis que vinha com as nuvens do céu um como filho de homem... domínio eterno que não passará."',
+   context:'O Filho do Homem — título favorito de Jesus. Mt 24:30; 26:64 e Ap 19:11 são o cumprimento.',
+   historical:'Jesus choca o Sinédrio ao aplicar a si mesmo em Mt 26:64. Ponto de inflexão na escatologia judaica.'},
+  {id:'dn12',  book:26, ref:'Dn 12:1-3',       theme:'resurrection',pos:'all',
+   verse:'"Muitos dos que dormem no pó da terra ressuscitarão: uns para a vida eterna, e outros para vergonha e horror eterno."',
+   context:'Ressurreição em dois grupos. Base para Jo 5:28-29 e Ap 20:4-15. O "intervalo" entre as ressurreições é o coração do debate.',
+   historical:'Escrito ~165 a.C. durante a perseguição de Antíoco IV. O mais explícito sobre ressurreição individual no AT.'},
+  {id:'mt24a', book:39, ref:'Mt 24:15-21',      theme:'tribulation', pos:'all',
+   verse:'"Quando vós virdes a abominação da desolação... haverá então grande tribulação, como nunca houve."',
+   context:'Discurso Olivetano. Cumprimento inicial: 70 d.C. Cumprimento final: tribulação escatológica futura.',
+   historical:'Flávio Josefo descreve os horrores de 70 d.C. O debate é entre preterismo, futurismo e duplo cumprimento.'},
+  {id:'mt24b', book:39, ref:'Mt 24:29-31',      theme:'secondcoming',pos:'all',
+   verse:'"Logo após a tribulação daqueles dias... verão o Filho do Homem vindo sobre as nuvens do céu com poder e grande glória."',
+   context:'"Logo após a tribulação" é argumento central do pré-milenarismo histórico contra o arrebatamento pré-tribulacional.',
+   historical:'Decisivo para o timing do arrebatamento. Dispensacionalistas distinguem Israel (Ap) e Igreja (1Ts).'},
+  {id:'mt25',  book:39, ref:'Mt 25:31-46',      theme:'tribulation', pos:'all',
+   verse:'"Quando o Filho do Homem vier em sua glória... separará os homens uns dos outros como o pastor separa as ovelhas dos cabritos."',
+   context:'Julgamento das nações após a Segunda Vinda. Amilenistas: julgamento único final, sem milênio intermediário.',
+   historical:'O critério ("o menor dos meus irmãos") gerou debate: toda a humanidade ou especificamente o tratamento dos judeus/missionários?'},
+  {id:'at1',   book:44, ref:'At 1:9-11',        theme:'secondcoming',pos:'all',
+   verse:'"Este Jesus virá da mesma forma que o vistes partir para o céu."',
+   context:'Promessa angélica: Segunda Vinda corporal, visível, literal — da mesma forma da Ascensão.',
+   historical:'Base da escatologia cristã primitiva. Sempre lida como corporalidade e visibilidade — contra concepções gnósticas.'},
+  {id:'rm8',   book:45, ref:'Rm 8:18-23',       theme:'newcreation', pos:'all',
+   verse:'"A própria criação aguarda, com ardente expectativa, a revelação dos filhos de Deus... será libertada da escravidão da corrupção."',
+   context:'A criação geme esperando redenção. A escatologia não é sobre escapar do material, mas sobre redimi-lo.',
+   historical:'Paulo contra o dualismo gnóstico. A redenção é cósmica e física — eco de Is 11 e Is 65.'},
+  {id:'rm11a', book:45, ref:'Rm 11:1-2',        theme:'israel',      pos:'all',
+   verse:'"Porventura rejeitou Deus o seu povo? De modo nenhum..."',
+   context:'Paulo refuta a ideia de que Deus abandonou Israel. Base para a escatologia de Israel em todas as posições sérias.',
+   historical:'Paulo responde ao possível antissemitismo nascente em Roma. O Holocausto reinvigorou debates sobre Rm 11.'},
+  {id:'1co15b',book:45, ref:'1Co 15:51-54',     theme:'resurrection',pos:'all',
+   verse:'"Todos seremos transformados, num momento, num abrir e fechar de olhos... a morte foi tragada pela vitória."',
+   context:'Transformação dos vivos na vinda de Cristo. Cita Is 25:8 e Os 13:14. Consenso em todas as posições.',
+   historical:'Paulo responde: o que acontece com os vivos quando Cristo voltar? Conecta Is 25:8 ao arco profético.'},
+  {id:'hb9',   book:57, ref:'Hb 9:27-28',       theme:'secondcoming',pos:'all',
+   verse:'"Assim como aos homens está ordenado morrerem uma vez... Cristo aparecerá segunda vez."',
+   context:'Morte única + ressurreição + Segunda Vinda: estrutura da esperança cristã.',
+   historical:'Escrito para judeu-cristãos ~65-70 d.C. O sumo sacerdote entrava e saía do Santo dos Santos — Cristo entrou e SAIRÁ na Segunda Vinda.'},
+  {id:'2pe3',  book:60, ref:'2Pe 3:10-13',       theme:'newcreation', pos:'all',
+   verse:'"O dia do Senhor virá como ladrão... esperamos novos céus e nova terra, nos quais habita a justiça."',
+   context:'Dissolução e nova criação. Pré-milenaristas: após o milênio. Amilenistas: imediatamente após a Segunda Vinda.',
+   historical:'Pedro responde a "zombadores" que argumentavam que "tudo permanece como desde o princípio" — argumento estóico.'},
+  {id:'ap1',   book:65, ref:'Ap 1:7',            theme:'secondcoming',pos:'all',
+   verse:'"Eis que vem com as nuvens, e todo olho o verá, até os que o traspassaram."',
+   context:'Segunda Vinda: visível, universal, inescapável. Cita Dn 7:13 + Zc 12:10. Versículo programático do Apocalipse.',
+   historical:'João escreve durante Domiciano (~95 d.C.). A promessa de que "todo olho o verá" era consolo contra o aparente triunfo do Império.'},
+  {id:'ap20b', book:65, ref:'Ap 20:11-15',       theme:'tribulation', pos:'all',
+   verse:'"Vi um grande trono branco... os mortos foram julgados pelas coisas escritas nos livros."',
+   context:'Grande Trono Branco — julgamento final universal. Consenso: haverá julgamento final de todos.',
+   historical:'Amilenistas: segue imediatamente a Segunda Vinda. Pré-milenaristas: ocorre após os mil anos. Ambos: é definitivo.'},
+  {id:'ap21',  book:65, ref:'Ap 21:1-5',         theme:'newcreation', pos:'all',
+   verse:'"Vi novos céus e nova terra... eis que faço novas todas as coisas."',
+   context:'Estado eterno: nova criação, nova Jerusalém, Deus habitando com os homens. Consenso universal: destinação final.',
+   historical:'A Nova Jerusalém descendo subverte toda expectativa: o lar eterno não é "ir ao céu" mas o céu descendo à terra renovada.'},
+  {id:'ap22',  book:65, ref:'Ap 22:20',          theme:'secondcoming',pos:'all',
+   verse:'"Certamente, venho sem demora. Amém! Vem, Senhor Jesus!"',
+   context:'Última promessa e oração do NT. Fechamento de todo o arco desde Gn 3:15.',
+   historical:'"Maranatha" — aclamação litúrgica da Igreja primitiva. Didaqué 10:6 registra seu uso no culto (~100 d.C.).'},
+
+  // ── PRÉ-MILENARISMO HISTÓRICO ──
+  {id:'gn12',  book:0,  ref:'Gn 12:1-3',     theme:'covenant',    pos:'premill',
+   verse:'"Farei de ti uma grande nação... e em ti serão benditas todas as famílias da terra."',
+   context:'Aliança abraâmica: terra, nação e bênção universal. O pré-milenarismo exige cumprimento territorial literal para Israel no futuro.',
+   historical:'Gl 3:8 vê o Evangelho pré-anunciado aqui. Dispensacionalistas distinguem bênção espiritual (Igreja) da territorial (Israel literal).'},
+  {id:'2sm7',  book:9,  ref:'2Sm 7:12-16',   theme:'millennium',  pos:'premill',
+   verse:'"Estabelecerei o teu trono para sempre... serei pai para ele e ele filho para mim."',
+   context:'Aliança Davídica: trono eterno. Pré-milenaristas esperam cumprimento terreno futuro em Jerusalém.',
+   historical:'Lc 1:32-33 aplica ao nascimento de Jesus. Ap 20:4-6 é onde pré-milenaristas veem o cumprimento final.'},
+  {id:'is11',  book:22, ref:'Is 11:1-10',     theme:'millennium',  pos:'premill',
+   verse:'"Sairá um ramo do tronco de Jessé... o lobo habitará com o cordeiro... a terra estará cheia do conhecimento do Senhor."',
+   context:'Pré-milenaristas recusam alegorizar: lobo com cordeiro é real no milênio. Amilenistas: metáfora do estado eterno.',
+   historical:'Paulo cita Is 11:10 em Rm 15:12 para a missão gentílica.'},
+  {id:'jr33',  book:23, ref:'Jr 33:14-26',    theme:'covenant',    pos:'premill',
+   verse:'"Os meus servos da linhagem de Davi nunca faltarão... não rejeitarei a semente de Jacó."',
+   context:'Aliança davídica e levítica tão irrevogáveis quanto os ciclos naturais. Pré-milenaristas: Israel nunca deixará de existir como povo de Deus.',
+   historical:'Contexto: Jerusalém sitiada (~588 a.C.). Em meio à destruição iminente, Deus reafirma promessas eternas.'},
+  {id:'ez36',  book:25, ref:'Ez 36:24-28',    theme:'spirit',      pos:'premill',
+   verse:'"Ajuntarei de todos os países e vos trarei à vossa terra... porei dentro de vós o meu Espírito."',
+   context:'Reunião física + renovação espiritual = inseparáveis no texto. Pré-milenaristas: o cumprimento espiritual (Pentecostes) é inicial; a reunião territorial é futura.',
+   historical:'A fundação de Israel em 1948 é vista por muitos como cumprimento parcial. Amilenistas o aplicam espiritualmente à Igreja.'},
+  {id:'ez37a', book:25, ref:'Ez 37:1-14',     theme:'israel',      pos:'premill',
+   verse:'"Filho do homem, estes ossos são toda a casa de Israel... abrirei os vossos túmulos e vos farei subir deles."',
+   context:'Vale dos ossos secos: ressurreição nacional de Israel. Pré-milenaristas: restauração física precede a bênção espiritual.',
+   historical:'Ezequiel profetizou no exílio (597-571 a.C.). Rm 11:15 ecoa a ideia.'},
+  {id:'ez38',  book:25, ref:'Ez 38:1-6',      theme:'tribulation', pos:'premill',
+   verse:'"Vem de muito longe, tu e muitos povos contigo... grande multidão e exército poderoso."',
+   context:'Gog e Magog: invasão de Israel restaurado. Pré-milenaristas: evento pré-milenial. Ap 20:8 usa o símbolo para o evento pós-milenial.',
+   historical:'Gog e Magog foram identificados como Citas, Mongóis, Rússia, etc. ao longo da história.'},
+  {id:'dn9',   book:26, ref:'Dn 9:24-27',     theme:'tribulation', pos:'premill',
+   verse:'"Setenta semanas estão determinadas sobre teu povo... depois de sessenta e duas semanas será cortado o Ungido."',
+   context:'As 70 semanas. Pré-milenaristas: 69 semanas = Cristo, intervalo (era da Igreja), 70ª = 7 anos de Tribulação futura.',
+   historical:'Escritas ~537 a.C. Sistema das 70 semanas desenvolvido por Sir Robert Anderson (1895). Amilenistas: tudo cumprido no séc. I.'},
+  {id:'am9',   book:29, ref:'Am 9:11-15',     theme:'israel',      pos:'premill',
+   verse:'"Naquele dia, levantarei o tabernáculo caído de Davi... plantarei Israel na sua terra e nunca mais serão arrancados."',
+   context:'Restauração de Davi. Tiago em At 15:16-17 aplica à missão gentílica. Pré-milenaristas: "nunca mais arrancados" exige cumprimento futuro literal.',
+   historical:'Amós profetizou ~760 a.C. O Concílio de Jerusalém (At 15) usou este texto para justificar a inclusão dos gentios.'},
+  {id:'zc14',  book:37, ref:'Zc 14:3-9',      theme:'secondcoming',pos:'premill',
+   verse:'"Os pés do Senhor naquele dia estarão sobre o Monte das Oliveiras... o Senhor será rei sobre toda a terra."',
+   context:'Segunda Vinda com toque literal em Jerusalém. Pré-milenaristas: cumprimento literal futuro. Amilenistas: linguagem apocalíptica.',
+   historical:'At 1:9-12: apóstolos olhando o Monte das Oliveiras. A promessa angélica dialoga diretamente com Zc 14.'},
+  {id:'mt19',  book:39, ref:'Mt 19:28',        theme:'millennium',  pos:'premill',
+   verse:'"Na regeneração, quando o Filho do Homem se assentar no trono da sua glória, vós também vos assentareis em doze tronos, julgando as doze tribos de Israel."',
+   context:'Texto-chave do pré-milenarismo: 12 apóstolos em 12 tronos julgando Israel. Exige Israel étnico futuro e reino terreno.',
+   historical:'"Palingenesia" (renovação cósmica). Amilenistas aplicam ao estado eterno; pré-milenaristas, ao milênio.'},
+  {id:'lc1',   book:41, ref:'Lc 1:32-33',      theme:'millennium',  pos:'premill',
+   verse:'"O Senhor Deus lhe dará o trono de seu pai Davi... reinará para sempre sobre a casa de Jacó."',
+   context:'Gabriel a Maria: trono davídico literal prometido a Jesus. Pré-milenaristas: Jesus sentará no trono de Davi em Jerusalém.',
+   historical:'O debate é entre inauguração espiritual (Cristo reina agora) e cumprimento físico-terreno futuro.'},
+  {id:'at3',   book:44, ref:'At 3:19-21',       theme:'israel',      pos:'premill',
+   verse:'"Para que venham tempos de refrigério... até os tempos da restauração de todas as coisas."',
+   context:'"Restauração de todas as coisas" — Pedro apela ao Israel. Pré-milenaristas: o arrependimento de Israel precipita a volta de Cristo.',
+   historical:'Discurso de Pedro após a cura do coxo. A "restauração" ecoa Mt 17:11 e aponta para a completude escatológica.'},
+  {id:'rm11b', book:45, ref:'Rm 11:25-27',      theme:'israel',      pos:'premill',
+   verse:'"O endurecimento veio em parte sobre Israel até que a plenitude dos gentios haja entrado, e assim todo o Israel será salvo."',
+   context:'Texto-chave: endurecimento parcial → gentios → salvação de Israel. O "assim" é debatido: método ou sequência.',
+   historical:'Cranfield, N.T. Wright e outros debatem se "todo Israel" = étnico (pré-mil) ou remanescente ao longo da história.'},
+  {id:'rm11c', book:45, ref:'Rm 11:29',         theme:'covenant',    pos:'premill',
+   verse:'"Os dons e a vocação de Deus são irrevogáveis."',
+   context:'Irrevogabilidade das promessas a Israel. Pré-milenaristas: Deus não cancelou as promessas territoriais e nacionais.',
+   historical:'"Ametameletos" — hápax no NT. Os Pais debateram: isso garante salvação futura de Israel ou apenas que o chamado permanece?'},
+  {id:'1co15a',book:45, ref:'1Co 15:20-26',     theme:'resurrection',pos:'premill',
+   verse:'"Cristo, as primícias; depois os de Cristo, na sua vinda. Em seguida, o fim... pois importa que reine até que haja posto todos os inimigos debaixo dos seus pés."',
+   context:'Ordem das ressurreições em fases. Pré-milenaristas: o intervalo entre "crentes na vinda" e "o fim" é o milênio.',
+   historical:'O argumento de Paulo é contra os que negavam a ressurreição. A ordem tripartite com "importa que reine ATÉ" é texto-chave para o pré-milenarismo.'},
+  {id:'1ts4',  book:51, ref:'1Ts 4:13-18',      theme:'secondcoming',pos:'premill',
+   verse:'"Os mortos em Cristo ressuscitarão primeiro; depois nós, os que vivemos, seremos arrebatados juntamente com eles nas nuvens."',
+   context:'Arrebatamento. Pré-milenaristas históricos: é a Segunda Vinda única pós-tribulacional. Dispensacionalistas: evento separado pré-tribulacional.',
+   historical:'Paulo responde à preocupação sobre os mortos. "Harpazo" → "rapturus" na Vulgata. Darby sistematizou o evento separado em 1830.'},
+  {id:'2ts2',  book:52, ref:'2Ts 2:1-8',        theme:'antichrist',  pos:'premill',
+   verse:'"O Dia do Senhor não virá sem que primeiro venha a apostasia e seja revelado o homem da iniquidade."',
+   context:'Apostasia e anticristo ANTES do Dia do Senhor. Pré-milenaristas históricos: a Igreja está presente para ver o anticristo.',
+   historical:'Paulo corrigia hiperescatologia em Tessalônica. O "que retém" (katechon) é um dos maiores enigmas do NT.'},
+  {id:'ap7',   book:65, ref:'Ap 7:9-14',        theme:'tribulation', pos:'premill',
+   verse:'"Vi uma grande multidão... que saiu da grande tribulação e lavou as suas vestes no sangue do Cordeiro."',
+   context:'Multidão que emerge da tribulação. Pré-milenaristas históricos: a Igreja passa pela tribulação — argumento contra o pré-trib.',
+   historical:'O texto diz que SAÍRAM DA tribulação, não que foram protegidos DELA. Decisivo para o debate sobre o arrebatamento.'},
+  {id:'ap13',  book:65, ref:'Ap 13:5-8',        theme:'antichrist',  pos:'premill',
+   verse:'"Foi-lhe dada autoridade para agir por quarenta e dois meses... para fazer guerra aos santos e vencê-los."',
+   context:'A Besta com autoridade por 42 meses. Os santos são vencidos fisicamente — a Igreja presente durante a tribulação.',
+   historical:'42 meses ecoam Dn 7:25. Para o pré-mil histórico, os santos são a Igreja que sofre; para o dispensacionalismo, "santos da tribulação".'},
+  {id:'ap19',  book:65, ref:'Ap 19:11-16',      theme:'secondcoming',pos:'premill',
+   verse:'"Vi o céu aberto, e eis um cavalo branco, e o que montava nele chamava-se Fiel e Verdadeiro."',
+   context:'Segunda Vinda em toda a glória. Cumprimento de Dn 7:13-14, Zc 14:3-4, Mt 24:30. Sequência: Ap 19 → Ap 20 (milênio).',
+   historical:'A sequência Ap 19 → Ap 20 é o coração do argumento pré-milenial. Amilenistas argumentam que Ap 20 é recapitulação, não sequência.'},
+  {id:'ap20a', book:65, ref:'Ap 20:1-6',        theme:'millennium',  pos:'premill',
+   verse:'"Vi tronos... e viveram e reinaram com Cristo durante mil anos. Esta é a primeira ressurreição. Bem-aventurado e santo o que tem parte na primeira ressurreição."',
+   context:'TEXTO CENTRAL: milênio de 1000 anos, Satanás acorrentado, primeira ressurreição, santos reinando.',
+   historical:'"Mil anos" aparece 6x em Ap 20. Justino, Ireneu e Papias eram pré-milenaristas. Agostinho (séc. V) inaugurou a leitura alegórica dominante na Igreja Ocidental.'},
+  {id:'zc12',  book:37, ref:'Zc 12:10',         theme:'secondcoming',pos:'all',
+   verse:'"Derramarei espírito de graça e súplicas, e olharão para mim, a quem traspassaram, e o prantearão."',
+   context:'Israel olhando para o Messias traspassado — arrependimento nacional na Segunda Vinda. Jo 19:37 na crucificação; Ap 1:7 projeta para a Segunda Vinda.',
+   historical:'Zacarias ~520 a.C. O "traspassado" foi aplicado a Zorobabel, a um mártir e, pelo NT, a Cristo crucificado.'},
+
+  // ── AMILENARISMO ──
+  {id:'ef1',   book:48, ref:'Ef 1:20-22',       theme:'millennium',  pos:'amill',
+   verse:'"Assentou-o à sua direita... sujeitou todas as coisas debaixo dos seus pés e o constituiu cabeça sobre todas as coisas."',
+   context:'Cristo reina AGORA, já com todas as coisas sob seus pés. Argumento central do amilenarismo: o milênio não é futuro — é o reinado atual de Cristo.',
+   historical:'Calvino, Berkhof e Riddlebarger usam este texto para mostrar que a promessa de Sl 110:1 está em cumprimento progressivo agora.'},
+  {id:'cl1',   book:50, ref:'Cl 1:13',           theme:'millennium',  pos:'amill',
+   verse:'"O qual nos libertou do poder das trevas e nos transportou para o reino do seu amado Filho."',
+   context:'"Nos transportou" — passado, já acontecido. Amilenistas: crentes já estão no reino de Cristo.',
+   historical:'O verbo grego "metestesen" é aoristo (ação passada completa). Agostinho baseou sua leitura alegórica de Ap 20 em textos como este.'},
+  {id:'ap1_6', book:65, ref:'Ap 1:5-6',          theme:'millennium',  pos:'amill',
+   verse:'"Ao que nos amou... e nos fez reino e sacerdotes — a ele a glória e o poder pelos séculos dos séculos."',
+   context:'Crentes JÁ são reino e sacerdotes — presente. O reino sacerdotal de Ap 20 não é algo futuro; já inaugurado na redenção.',
+   historical:'João escreve para cristãos perseguidos por Domiciano. Dizer que JÁ são "reino e sacerdotes" era declaração política radical contra o culto imperial.'},
+  {id:'2pe3_8',book:60, ref:'2Pe 3:8',           theme:'millennium',  pos:'amill',
+   verse:'"Um dia para o Senhor é como mil anos, e mil anos como um dia."',
+   context:'Argumento amilenista: "mil anos" em Ap 20 não deve ser lido literalmente. O tempo de Deus opera de forma radicalmente diferente.',
+   historical:'Pedro cita Sl 90:4. Amilenistas usam como princípio hermenêutico. Pré-milenaristas respondem: "mil anos" em Ap 20 aparece 6x com detalhes muito específicos.'},
+  {id:'jo18',  book:42, ref:'Jo 18:36',          theme:'millennium',  pos:'amill',
+   verse:'"O meu reino não é deste mundo; se o meu reino fosse deste mundo, os meus servos combateriam."',
+   context:'Jesus rejeita o modelo de reino político-territorial. Amilenistas: o reino não pode ser um reinado político de 1000 anos em Jerusalém.',
+   historical:'Resposta de Jesus a Pilatos. Pré-milenaristas: Jesus recusou um reino prematuro; no milênio o momento será o certo.'},
+  {id:'mt12',  book:39, ref:'Mt 12:28-29',       theme:'millennium',  pos:'amill',
+   verse:'"Se eu expulso demônios pelo Espírito de Deus, certamente chegou até vós o reino de Deus... como pode alguém entrar na casa do valente se primeiro não o ligar?"',
+   context:'O reino JÁ chegou. Satanás JÁ foi "amarrado" na primeira vinda — argumento amilenista para interpretar Ap 20:1-3.',
+   historical:'G.K. Beale e Anthony Hoekema usam este texto para argumentar que o "acorrentamento" de Ap 20 refere-se à era atual inaugurada por Cristo.'},
+  {id:'hb12',  book:57, ref:'Hb 12:22-24',       theme:'millennium',  pos:'amill',
+   verse:'"Chegastes ao monte Sião, à cidade do Deus vivo, à Jerusalém celestial."',
+   context:'Crentes JÁ chegaram à Jerusalém celestial — presente. As promessas territoriais têm cumprimento celestial e espiritual já presente.',
+   historical:'Hebreus contrasta Sinai (terror) com Sião (graça). O.P. Robertson argumenta que as promessas do AT têm cumprimento celestial já presente.'},
+  {id:'ap20_3',book:65, ref:'Ap 20:7-9',         theme:'antichrist',  pos:'amill',
+   verse:'"Quando os mil anos se completarem, Satanás será solto... subirão pela largura da terra e cercarão o arraial dos santos."',
+   context:'Amilenistas: o acorrentamento é limitação do poder de enganar nações — condizente com a perseguição atual da Igreja.',
+   historical:'Amilenistas identificam a rebelião final de Gog/Magog com a grande apostasia de 2Ts 2 imediatamente antes da Segunda Vinda.'},
+
+  // ── DISPENSACIONALISMO ──
+  {id:'ap4_1', book:65, ref:'Ap 4:1',            theme:'secondcoming',pos:'dispens',
+   verse:'"Depois destas coisas, olhei, e eis uma porta aberta no céu... a voz disse: Sobe aqui."',
+   context:'Arrebatamento de João como tipo do arrebatamento da Igreja antes da tribulação. "Depois destas coisas" = após Ap 2-3 (era da Igreja).',
+   historical:'Argumento desenvolvido por J.N. Darby (1830) e popularizado por C.I. Scofield. A ausência de "ekklesia" em Ap 4-18 é usada como evidência.'},
+  {id:'dn9_2', book:26, ref:'Dn 9:27',           theme:'tribulation', pos:'dispens',
+   verse:'"E ele firmará aliança com muitos por uma semana; e no meio da semana fará cessar o sacrifício e a oferta."',
+   context:'70ª semana = 7 anos de tribulação futuros. O "ele" é o Anticristo. Base para a estrutura temporal do dispensacionalismo.',
+   historical:'Robert Anderson em "The Coming Prince" (1895) desenvolveu o sistema. Amilenistas: a 70ª semana cumpriu-se no séc. I.'},
+  {id:'ap7_2', book:65, ref:'Ap 7:1-8',          theme:'israel',      pos:'dispens',
+   verse:'"Ouvi o número dos selados: cento e quarenta e quatro mil, de todas as tribos dos filhos de Israel."',
+   context:'144.000 de Israel literal. Dispensacionalistas: Israel étnico tem papel único na tribulação, após a Igreja ser arrebatada.',
+   historical:'Evangelistas israelitas durante a tribulação — identificação dispensacionalista. Pré-mil histórico e amilenistas: símbolo do povo de Deus completo.'},
+  {id:'rm9',   book:45, ref:'Rm 9:4-5',          theme:'israel',      pos:'dispens',
+   verse:'"Israelitas, dos quais são a adoção, e a glória, e as alianças, e a legislação, e o culto, e as promessas."',
+   context:'As promessas pertencem especificamente a Israel. Nunca foram transferidas à Igreja — exigem cumprimento literal futuro.',
+   historical:'Paulo lista 8 privilégios exclusivos de Israel. O dispensacionalismo clássico construiu sobre isso a distinção radical Israel/Igreja.'},
+  {id:'mt13a', book:39, ref:'Mt 13:24-30',       theme:'millennium',  pos:'dispens',
+   verse:'"O reino dos céus é semelhante a um homem que semeou boa semente... veio o seu inimigo e semeou joio."',
+   context:'Trigo e joio = era presente com bem e mal misturados. O "reino dos céus" nesta era é o reino em forma misteriosa, não o prometido a Israel.',
+   historical:'Dispensacionalistas distinguem "reino dos céus" (forma presente) de "reino de Deus" (milenial literal). Distinção exclusiva do dispensacionalismo.'},
+  {id:'ap11',  book:65, ref:'Ap 11:1-2',         theme:'tribulation', pos:'dispens',
+   verse:'"Mede o templo de Deus e o altar... pois foi dado às nações, que pisarão a cidade santa quarenta e dois meses."',
+   context:'Templo medido durante a tribulação — templo físico reconstruído em Jerusalém. Dispensacionalistas: reconstrução do Templo antes da Segunda Vinda.',
+   historical:'A destruição do Templo em 70 d.C. é central no dispensacionalismo moderno. O Templo reconstruído é onde o Anticristo se assentará (2Ts 2:4).'},
+  {id:'ez40',  book:25, ref:'Ez 40:1-4',         theme:'millennium',  pos:'dispens',
+   verse:'"Trouxe-me Deus a Israel... e eis um varão cujo aspecto parecia bronze, com uma vara de medir."',
+   context:'Templo milenar de Ezequiel (cap. 40-48). Dispensacionalistas: descrição literal do Templo a ser construído durante o milênio.',
+   historical:'Pré-mil histórico toma Ez 40-48 como tipológico. Dispensacionalistas são únicos em exigir cumprimento literal das especificações arquitetônicas.'},
+  {id:'1ts4_2',book:51, ref:'1Ts 4:16-17',       theme:'secondcoming',pos:'dispens',
+   verse:'"Os mortos em Cristo ressuscitarão primeiro. Depois nós, os que vivemos, seremos arrebatados nas nuvens."',
+   context:'Arrebatamento pré-tribulacional: Cristo NÃO toca a terra (encontro nas nuvens). Evento separado da Segunda Vinda de Ap 19.',
+   historical:'Darby (1830) primeiro a sistematizar o arrebatamento como evento separado. A Scofield Reference Bible (1909) popularizou nos EUA.'},
+
+  // ── PÓS-MILENARISMO ──
+  {id:'mt13b', book:39, ref:'Mt 13:31-33',       theme:'millennium',  pos:'postmill',
+   verse:'"O reino dos céus é semelhante a um grão de mostarda... torna-se a maior das plantas... semelhante ao levedo que transforma as três medidas de farinha."',
+   context:'O reino cresce do menor para o maior, transformando tudo. A Igreja evangeliza o mundo progressivamente — ENTÃO Cristo volta.',
+   historical:'Jonathan Edwards, Spurgeon e o avivamento puritano eram profundamente pós-milenaristas. As guerras mundiais do séc. XX foram o maior golpe a essa visão.'},
+  {id:'mt28',  book:39, ref:'Mt 28:18-20',       theme:'millennium',  pos:'postmill',
+   verse:'"Toda a autoridade me foi dada... ide, fazei discípulos de todas as nações... eis que estou convosco todos os dias."',
+   context:'A Grande Comissão como mandato de conquista espiritual global. A Igreja transformará o mundo antes da vinda de Cristo.',
+   historical:'Base dominical do otimismo pós-milenarista. R.J. Rushdoony levou ao extremo. Kenneth Gentry e Douglas Wilson representam o pós-mil reformado contemporâneo.'},
+  {id:'sl72',  book:18, ref:'Sl 72:8-11',        theme:'millennium',  pos:'postmill',
+   verse:'"Ele dominará de mar a mar... Todos os reis se prostrarão diante dele; todas as nações o servirão."',
+   context:'Domínio universal do Rei messiânico. Pós-milenaristas: cumprimento progressivo — à medida que o Evangelho avança, nações se submetem.',
+   historical:'A abrangência geográfica alimentou tanto o otimismo pós-milenarista quanto a teologia da missão.'},
+  {id:'sl22b', book:18, ref:'Sl 22:27-28',       theme:'millennium',  pos:'postmill',
+   verse:'"Todas as extremidades da terra se lembrarão e se converterão ao Senhor."',
+   context:'"Todas as extremidades da terra" — universalismo missionário. A missão da Igreja cumprirá esta promessa antes da volta de Cristo.',
+   historical:'Lido com Mt 28:18-20, forma a espinha do otimismo missionário pós-milenarista. O séc. XX levou a posições mais matizadas.'},
+  {id:'is45',  book:22, ref:'Is 45:22-23',       theme:'millennium',  pos:'postmill',
+   verse:'"Olhai para mim e sede salvos, todos os fins da terra... Todo joelho se dobrará a mim."',
+   context:'Salvação universal e submissão a Deus. Pós-milenaristas: cumprimento histórico progressivo pelo Evangelho.',
+   historical:'Paulo aplica a Cristo em Fp 2:10 e Rm 14:11. Pós-milenaristas: curvamento voluntário (salvação) antes do fim.'},
+  {id:'ap11b', book:65, ref:'Ap 11:15',          theme:'millennium',  pos:'postmill',
+   verse:'"O reino do mundo se tornou o reino do nosso Senhor e do seu Cristo, e ele reinará pelos séculos dos séculos."',
+   context:'O 7º trombeta proclama o reino universal de Cristo. Pós-milenaristas: este triunfo é progressivo e histórico.',
+   historical:'Kenneth Gentry usa este texto para mostrar que a vitória de Cristo é sobre o mundo presente. Pré-milenaristas: é proléptico — antecipa Ap 19-20.'},
+  {id:'rm1115',book:45, ref:'Rm 11:12',          theme:'israel',      pos:'postmill',
+   verse:'"Se a queda deles é a riqueza do mundo, e o seu abatimento é a riqueza dos gentios, quanto mais a sua plenitude!"',
+   context:'A plenitude de Israel = riqueza imensurável. Pós-milenaristas: quando Israel for salvo em massa, será o catalisador de um avivamento global transformador.',
+   historical:'Jonathan Edwards via a futura conversão de Israel como o evento que desencadearia o milênio — fruto progressivo da missão histórica da Igreja.'},
+];
+
+const CONNECTIONS = [
+  ['gn3','ap22','secondcoming'],['gn3','ap21','newcreation'],['gn12','rm11b','covenant'],['gn12','rm11c','covenant'],
+  ['2sm7','lc1','millennium'],['2sm7','ap20a','millennium'],['sl2','ap19','secondcoming'],
+  ['sl110','1co15a','millennium'],['sl110','hb9','secondcoming'],['sl110','ef1','millennium'],
+  ['is2','ap21','newcreation'],['is2','mt13b','millennium'],['is9','lc1','millennium'],
+  ['is11','ap20a','millennium'],['is11','rm8','newcreation'],['is26','1co15a','resurrection'],
+  ['is26','dn12','resurrection'],['is53','zc12','secondcoming'],['is53','ap1','secondcoming'],
+  ['is65','ap21','newcreation'],['is65','2pe3','newcreation'],['jr31','rm11b','spirit'],
+  ['jr31','hb9','spirit'],['jr33','rm11c','covenant'],['ez36','rm11b','israel'],
+  ['ez37a','rm11b','israel'],['ez37a','ap20a','resurrection'],['ez38','ap20b','tribulation'],
+  ['dn2','ap19','secondcoming'],['dn7','mt24b','secondcoming'],['dn7','ap19','secondcoming'],
+  ['dn9','mt24a','tribulation'],['dn9','2ts2','antichrist'],['dn9','ap13','antichrist'],
+  ['dn12','ap20b','resurrection'],['dn12','ap20a','resurrection'],
+  ['jl2','at3','spirit'],['jl2','ap1','tribulation'],['am9','at3','israel'],
+  ['zc12','ap1','secondcoming'],['zc12','mt24b','secondcoming'],
+  ['zc14','at1','secondcoming'],['zc14','ap19','secondcoming'],
+  ['mt19','ap20a','millennium'],['mt19','lc1','millennium'],
+  ['mt24a','2ts2','tribulation'],['mt24a','ap13','antichrist'],
+  ['mt24b','1ts4','secondcoming'],['mt24b','ap19','secondcoming'],['mt24b','ap7','tribulation'],
+  ['mt25','ap20b','tribulation'],['lc1','ap20a','millennium'],
+  ['at1','ap1','secondcoming'],['at3','rm11b','israel'],
+  ['rm8','ap21','newcreation'],['rm8','2pe3','newcreation'],
+  ['rm11a','rm11b','israel'],['rm11b','at3','israel'],['rm11c','jr33','covenant'],
+  ['1co15a','1ts4','resurrection'],['1co15a','ap20a','resurrection'],
+  ['1co15b','ap21','newcreation'],['1ts4','ap19','secondcoming'],['1ts4','ap7','tribulation'],
+  ['2ts2','ap13','antichrist'],['2ts2','ap20b','tribulation'],
+  ['hb9','ap19','secondcoming'],['2pe3','ap21','newcreation'],
+  ['ap1','ap19','secondcoming'],['ap7','ap20a','millennium'],['ap13','ap20b','tribulation'],
+  ['ap19','ap20a','millennium'],['ap20a','ap20b','resurrection'],
+  ['ap20b','ap21','newcreation'],['ap21','ap22','newcreation'],
+  // Amill
+  ['sl110','ef1','millennium'],['ef1','cl1','millennium'],['cl1','ap1_6','millennium'],
+  ['mt12','ap20a','millennium'],['mt12','ef1','millennium'],['jo18','cl1','millennium'],
+  ['hb12','ap21','newcreation'],['hb12','jr31','spirit'],['2pe3_8','ap20a','millennium'],
+  ['ap1_6','ap20a','millennium'],['ap20_3','ap20b','tribulation'],['ap20_3','2ts2','antichrist'],
+  // Dispens
+  ['dn9_2','ap13','antichrist'],['dn9_2','ap11','tribulation'],['dn9_2','2ts2','antichrist'],
+  ['ap4_1','1ts4_2','secondcoming'],['ap4_1','ap7','tribulation'],
+  ['ap7_2','rm9','israel'],['ap7_2','rm11b','israel'],['rm9','rm11b','israel'],
+  ['ap11','dn9_2','tribulation'],['ap11','ez40','millennium'],['ez40','ap20a','millennium'],
+  ['1ts4_2','ap4_1','secondcoming'],['1ts4_2','ap19','secondcoming'],
+  // Postmill
+  ['mt13b','mt28','millennium'],['mt28','sl72','millennium'],['sl72','sl22b','millennium'],
+  ['sl22b','is45','millennium'],['is45','ap11b','millennium'],['ap11b','mt28','millennium'],
+  ['rm1115','rm11b','israel'],['rm1115','ap11b','millennium'],['sl72','is2','millennium'],
+];
+
+// ══════════════════════════════════════════════════════════
+//  TIMELINE DATA  —  Pré-Milenarismo Histórico
+// ══════════════════════════════════════════════════════════
+const TIMELINE = [
+  {
+    num:1, phase:'Presente', title:'Era da Igreja', color:'#4a9eff', isNow:true,
+    refs:['Mt 28:18-20','Rm 11:25','At 1:8','Lc 21:24'],
+    summary:'Vivemos agora na era da Igreja — o período entre a Ascensão de Cristo e sua Segunda Vinda. O Evangelho é pregado a todas as nações, os gentios entram em número pleno, e Israel permanece em endurecimento parcial até que esse tempo se complete.',
+    events:[
+      {text:'<strong>Cristo reina à direita do Pai</strong> — não inativo, mas atuando através do Espírito Santo e da Igreja (Ef 1:20-22; Sl 110:1).'},
+      {text:'<strong>Plenitude dos gentios</strong> — nações alcançadas pelo Evangelho até que o número determinado por Deus seja cumprido (Rm 11:25).'},
+      {text:'<strong>Endurecimento parcial de Israel</strong> — o povo judeu permanece em incredulidade generalizada "até que a plenitude dos gentios haja entrado" (Rm 11:25).'},
+      {text:'<strong>Perseguição crescente</strong> — a Igreja sofre oposição como Jesus prometeu: "No mundo tereis aflições" (Jo 16:33; 2Tm 3:12).'},
+      {text:'<strong>Sinais preliminares</strong> — guerras, fomes, terremotos, falsos profetas, amor esfriando — "princípios de dores", não o fim ainda (Mt 24:6-8).'},
+    ],
+    verse:'"Ide, portanto, e fazei discípulos de todas as nações... e eis que estou convosco todos os dias até a consumação do século."',
+    verseRef:'Mateus 28:19-20',
+  },
+  {
+    num:2, phase:'Futuro Próximo', title:'Apostasia e Sinais dos Últimos Tempos', color:'#ffb347',
+    refs:['2Ts 2:3','2Tm 3:1-5','Mt 24:9-14','1Jo 2:18','Ml 4:5-6'],
+    summary:'Antes do período de tribulação, a Escritura descreve uma intensificação da apostasia, perseguição da Igreja, e o surgimento de figuras que prefiguram o Anticristo. O Evangelho, contudo, chega ao seu alcance global máximo.',
+    events:[
+      {text:'<strong>Grande apostasia</strong> — abandono da fé em escala crescente; "o amor de muitos esfriará" (Mt 24:12; 2Ts 2:3). Falsos ensinos proliferam dentro e fora da Igreja.'},
+      {text:'<strong>"Tempos difíceis"</strong> — arrogância, ingratidão, amor ao prazer mais que a Deus, forma de piedade sem o poder (2Tm 3:1-5).'},
+      {text:'<strong>Muitos anticristos</strong> — espírito do anticristo já operante, preparando o caminho para o Anticristo final (1Jo 2:18; 4:3).'},
+      {text:'<strong>Figura tipo Elias</strong> — cumprimento escatológico de Ml 4:5: um ministério de chamado ao arrependimento antes do Dia do Senhor.'},
+      {text:'<strong>Evangelho em todo o mundo</strong> — "este Evangelho do reino será pregado em todo o mundo como testemunho a todas as nações; e então virá o fim" (Mt 24:14). A missão global é condição, não apenas comissão.'},
+    ],
+    verse:'"Nos últimos dias sobrevirão tempos difíceis. Porque os homens serão amigos de si mesmos... tendo aparência de piedade, mas sendo negadores do seu poder."',
+    verseRef:'2 Timóteo 3:1-5',
+  },
+  {
+    num:3, phase:'70ª Semana de Daniel', title:'A Grande Tribulação — 7 Anos', color:'#ff6b6b',
+    refs:['Dn 9:27','Mt 24:15-28','Ap 6–16','2Ts 2:3-8','Jr 30:7'],
+    summary:'O período mais dramático da história humana: a 70ª semana de Daniel (Dn 9:27), chamada "tempo de angústia de Jacó" (Jr 30:7) e "grande tribulação como nunca houve" (Mt 24:21). A Igreja está presente e sofre com o mundo.',
+    events:[
+      {text:'<strong>Abominação da Desolação</strong> — o Anticristo interrompe o culto e se proclama Deus no templo (Mt 24:15; 2Ts 2:4; Dn 9:27). Jesus diz: "os que estiverem na Judeia, fujam para os montes".'},
+      {text:'<strong>Os Selos (Ap 6)</strong> — guerra, fome, pestilência, morte em larga escala. O quarto selo: "autoridade sobre a quarta parte da terra para matar".'},
+      {text:'<strong>As Trombetas (Ap 8-11)</strong> — julgamentos sobre a terra, o mar, as águas e os céus. Dois Testemunhos profetizam por 1.260 dias, são mortos e ressuscitam (Ap 11:3-12).'},
+      {text:'<strong>A Besta e a Marca (Ap 13)</strong> — o Anticristo recebe autoridade por 42 meses, faz guerra aos santos. A marca 666: controle econômico total.'},
+      {text:'<strong>As Taças de Ira (Ap 16)</strong> — julgamentos finais sobre os que têm a marca da Besta. O Eufrates seca; exércitos reunidos em Armagedom.'},
+      {text:'<strong>Armagedom (Ap 16:16)</strong> — reunião das nações para a batalha final, no vale de Meguido (Zc 14:2: "todas as nações reunidas contra Jerusalém").'},
+    ],
+    verse:'"Haverá então grande tribulação, como nunca houve desde o princípio do mundo até agora, nem jamais haverá."',
+    verseRef:'Mateus 24:21',
+  },
+  {
+    num:4, phase:'O Grande Clímax', title:'A Segunda Vinda de Cristo', color:'#4af0ff',
+    refs:['Ap 19:11-16','Mt 24:29-31','Zc 14:3-4','At 1:11','2Ts 2:8'],
+    summary:'O evento central de toda a história: Jesus Cristo retorna em glória visível, corporal e universal. "Todo olho o verá" (Ap 1:7). Vem como Rei conquistador para encerrar a tribulação, destruir o Anticristo e inaugurar seu reino.',
+    events:[
+      {text:'<strong>Sinais cósmicos imediatos</strong> — "logo após a tribulação daqueles dias, o sol escurecerá, a lua não dará a sua luz, as estrelas cairão do céu" (Mt 24:29). A criação reage à chegada do Criador.'},
+      {text:'<strong>O Sinal do Filho do Homem</strong> — "então aparecerá no céu o sinal do Filho do Homem; todas as tribos da terra se lamentarão" (Mt 24:30). Visível em escala global.'},
+      {text:'<strong>Descida em glória (Ap 19:11-14)</strong> — "vi o céu aberto, e eis um cavalo branco, e o que montava nele chamava-se Fiel e Verdadeiro... os exércitos celestiais o seguiam".'},
+      {text:'<strong>Pés no Monte das Oliveiras (Zc 14:4)</strong> — exatamente onde Jesus ascendeu (At 1:9-12). Cumprimento da promessa: "virá da mesma forma que o vistes partir".'},
+      {text:'<strong>Destruição do Anticristo (2Ts 2:8; Ap 19:20)</strong> — "o Senhor Jesus o destruirá com o sopro de sua boca e o aniquilará com o esplendor de sua vinda". A Besta e o falso profeta, lançados vivos no lago de fogo.'},
+      {text:'<strong>Israel olha para quem traspassou (Zc 12:10)</strong> — o povo judeu reconhece o Messias que rejeitou. Grande luto e arrependimento nacional. "Todo o Israel será salvo" (Rm 11:26).'},
+    ],
+    verse:'"Eis que vem com as nuvens, e todo olho o verá, até os que o traspassaram; e todas as tribos da terra se lamentarão por causa dele."',
+    verseRef:'Apocalipse 1:7',
+  },
+  {
+    num:5, phase:'Ressurreição', title:'A Primeira Ressurreição e Transformação', color:'#da77ff',
+    refs:['1Ts 4:16-17','1Co 15:51-54','Ap 20:4-6','Dn 12:2'],
+    summary:'Na Segunda Vinda, a primeira ressurreição ocorre: os mortos em Cristo ressuscitam com corpos glorificados, e os vivos que pertencem a Cristo são transformados instantaneamente. "Bem-aventurado o que tem parte na primeira ressurreição" (Ap 20:6).',
+    events:[
+      {text:'<strong>"Os mortos em Cristo ressuscitarão primeiro" (1Ts 4:16)</strong> — crentes de toda a história recebem corpos ressuscitados glorificados na chegada de Cristo.'},
+      {text:'<strong>Transformação dos vivos (1Co 15:51-52)</strong> — "todos seremos transformados, num momento, num abrir e fechar de olhos". Corpos físicos renovados, incorruptíveis, imortais.'},
+      {text:'<strong>"Arrebatados nas nuvens" (1Ts 4:17)</strong> — no pré-milenarismo histórico, isso ocorre NA Segunda Vinda, não antes da tribulação. A Igreja encontra Cristo que desce.'},
+      {text:'<strong>Corpos glorificados (Fp 3:21)</strong> — "transformará o nosso corpo humilde, tornando-o semelhante ao seu corpo glorioso". Real, físico, mas transformado.'},
+      {text:'<strong>"Bem-aventurado e santo" (Ap 20:6)</strong> — os ressuscitados na primeira ressurreição não sofrerão a "segunda morte". São sacerdotes de Deus e de Cristo.'},
+    ],
+    verse:'"Os mortos em Cristo ressuscitarão primeiro. Depois nós, os que vivemos, seremos arrebatados juntamente com eles nas nuvens... e assim estaremos sempre com o Senhor."',
+    verseRef:'1 Tessalonicenses 4:16-17',
+  },
+  {
+    num:6, phase:'Transição para o Reino', title:'Satanás Acorrentado', color:'#c084fc',
+    refs:['Ap 20:1-3','Is 24:21-22'],
+    summary:'Um anjo desce com uma grande corrente e prende Satanás no abismo por mil anos. Este acorrentamento é total: ele não pode mais enganar as nações durante o milênio — contrasta com o acorrentamento parcial desta era presente.',
+    events:[
+      {text:'<strong>Anjo com chave e corrente grande (Ap 20:1)</strong> — ação sobrenatural e específica. O abismo é o lugar de confinamento (cf. Lc 8:31; Ap 9:1-2).'},
+      {text:'<strong>Satanás preso e selado (Ap 20:2-3)</strong> — "o dragão, a antiga serpente, que é o Diabo e Satanás". Selado para que não engane mais as nações.'},
+      {text:'<strong>Propósito específico</strong> — "para que não enganasse mais as nações até que se completassem os mil anos". O milênio é caracterizado pela ausência do engano global.'},
+      {text:'<strong>Potências angelicais caídas (Is 24:21-22)</strong> — "o Senhor castigará o exército das alturas" — as potências espirituais malignas são confinadas antes do reino.'},
+    ],
+    verse:'"Prendeu-o por mil anos, e lançou-o no abismo... para que não enganasse mais as nações até que se completassem os mil anos."',
+    verseRef:'Apocalipse 20:2-3',
+  },
+  {
+    num:7, phase:'O Reino Messiânico', title:'O Milênio — 1000 Anos de Reinado', color:'#50fa7b',
+    refs:['Ap 20:4-6','Is 11:1-10','Is 2:2-4','Mt 19:28','Zc 14:9','Ez 37:24-28'],
+    summary:'Cristo reina na terra por mil anos a partir de Jerusalém. É uma era de paz, justiça e harmonia sem precedentes — o cumprimento de todas as promessas feitas a Abraão, Davi e ao povo de Israel. A criação é restaurada à sua ordem original.',
+    events:[
+      {text:'<strong>Cristo no trono de Davi (Lc 1:32-33; Ez 37:24)</strong> — cumprimento literal da aliança davídica. Jesus reina em Jerusalém, sobre Israel restaurado e todas as nações.'},
+      {text:'<strong>Santos em tronos (Ap 20:4; Mt 19:28)</strong> — os ressuscitados reinam com Cristo. Os apóstolos em 12 tronos julgando Israel. A promessa aos "vencedores" de Ap 2-3 cumprida.'},
+      {text:'<strong>Paz na criação (Is 11:6-9)</strong> — "o lobo habitará com o cordeiro... a criança brincará sobre a toca da cobra". A maldição sobre a natureza é revertida.'},
+      {text:'<strong>Nações sobem a Jerusalém (Is 2:2-4; Zc 14:16)</strong> — "no fim dos dias... muitas nações virão e dirão: Subamos ao monte do Senhor". Peregrinação anual das nações.'},
+      {text:'<strong>"A terra cheia do conhecimento do Senhor" (Is 11:9)</strong> — era de revelação sem precedente. O véu que cobria as nações é removido (Is 25:7).'},
+      {text:'<strong>Israel restaurado (Ez 37:21-28)</strong> — Israel e Judá unidos sob um Rei-Davi. Habitando na terra das promessas em paz, com o santuário de Deus no meio deles.'},
+    ],
+    verse:'"Vi tronos, e os que neles se assentaram... e viveram e reinaram com Cristo durante mil anos. Bem-aventurado e santo o que tem parte na primeira ressurreição."',
+    verseRef:'Apocalipse 20:4-6',
+  },
+  {
+    num:8, phase:'Fim do Milênio', title:'Satanás Solto e a Rebelião Final', color:'#ff5e5e',
+    refs:['Ap 20:7-10','Ez 38-39'],
+    summary:'Após os mil anos, Satanás é solto "por breve tempo". Mesmo após mil anos de reino perfeito de Cristo, multidões de nações se rebelam — revelando que o coração humano sem transformação espiritual permanece capaz de rejeitar a Deus mesmo em condições ideais.',
+    events:[
+      {text:'<strong>Satanás solto "por breve tempo" (Ap 20:3,7)</strong> — ação soberana e proposital de Deus. O propósito: revelar o coração rebelde dos que viveram no milênio com apenas obediência exterior.'},
+      {text:'<strong>Gog e Magog (Ap 20:8)</strong> — símbolo de coalização global de rebeldia. "Em número como a areia do mar" — a profundidade da apostasia latente é revelada.'},
+      {text:'<strong>Cerco a Jerusalém (Ap 20:9)</strong> — o exército rebelde cerca "o arraial dos santos e a cidade amada". Última tentativa de destronar Cristo.'},
+      {text:'<strong>Fogo desce do céu (Ap 20:9)</strong> — Deus intervém diretamente, sem batalha. Os exércitos são destruídos instantaneamente.'},
+      {text:'<strong>Satanás no lago de fogo (Ap 20:10)</strong> — "serão atormentados de dia e de noite pelos séculos dos séculos". Sentença final e eterna.'},
+    ],
+    verse:'"Quando os mil anos se completarem, Satanás será solto da sua prisão, e sairá para enganar as nações que estão nos quatro cantos da terra."',
+    verseRef:'Apocalipse 20:7-8',
+  },
+  {
+    num:9, phase:'Julgamento', title:'O Grande Trono Branco — Julgamento Final', color:'#ffd93d',
+    refs:['Ap 20:11-15','Jo 5:28-29','Dn 12:2','Mt 25:31-46'],
+    summary:'A ressurreição geral dos ímpios e o julgamento final de toda a humanidade que não teve parte na primeira ressurreição. É o momento de prestação de contas universal — toda obra, palavra e segredo é exposto.',
+    events:[
+      {text:'<strong>A terra e o céu fogem (Ap 20:11)</strong> — "o céu e a terra fugiram de sua face e não foi achado lugar para eles". A ordem atual do cosmos se dissolve (cf. 2Pe 3:10).'},
+      {text:'<strong>Segunda Ressurreição (Ap 20:12-13)</strong> — "o mar entregou os mortos que nele havia, e a morte e o Hades entregaram os mortos que neles havia". Ressurreição universal.'},
+      {text:'<strong>Os livros são abertos (Ap 20:12)</strong> — registro completo de toda ação humana. O Livro da Vida é aberto — nomes dos redimidos por Cristo.'},
+      {text:'<strong>Julgamento segundo as obras (Mt 25:31-46)</strong> — as obras são evidência do estado espiritual, não base da salvação.'},
+      {text:'<strong>A segunda morte (Ap 20:14-15)</strong> — "a morte e o Hades foram lançados no lago de fogo. Esta é a segunda morte." Separação eterna de Deus.'},
+      {text:'<strong>O fim da morte (1Co 15:26)</strong> — "o último inimigo que será destruído é a morte". A promessa de Is 25:8: "a morte será tragada pela vitória".'},
+    ],
+    verse:'"Vi um grande trono branco e o que estava assentado nele... e os mortos foram julgados pelas coisas que estavam escritas nos livros, segundo as suas obras."',
+    verseRef:'Apocalipse 20:11-12',
+  },
+  {
+    num:10, phase:'A Eternidade', title:'Novos Céus e Nova Terra — Para Sempre', color:'#06d6a0',
+    refs:['Ap 21:1-5','Ap 22:1-5','Is 65:17','2Pe 3:13','Rm 8:21','1Co 13:12'],
+    summary:'O destino final: não "ir para o céu" para sempre, mas o céu descendo à terra — a nova criação. Deus habita pessoalmente com os homens. Toda dor, morte, luto e maldição são extintos para sempre. Os remidos reinam com Deus e com o Cordeiro pelos séculos dos séculos, sem fim.',
+    events:[
+      {text:'<strong>Novos céus e nova terra (Ap 21:1; 2Pe 3:13)</strong> — não o nada, mas renovação radical. "Kainos" = qualidade nova. A terra é purificada, não aniquilada.'},
+      {text:'<strong>A Nova Jerusalém desce (Ap 21:2-3)</strong> — "descendo do céu de Deus". O movimento é de cima para baixo: Deus vem habitar conosco — não nós que "vamos" para ele.'},
+      {text:'<strong>"Deus habitará com eles" (Ap 21:3)</strong> — cumprimento máximo de toda aliança: "eu serei o Deus deles, e eles serão o meu povo" (Jr 31:33; Ez 37:27).'},
+      {text:'<strong>"Ele enxugará toda lágrima" (Ap 21:4)</strong> — morte, luto, choro, dor: "as primeiras coisas passaram". Não supressão da memória, mas total cura e restauração.'},
+      {text:'<strong>O rio da vida e a árvore da vida (Ap 22:1-2)</strong> — Éden restaurado e amplificado. A árvore para "a cura das nações".'},
+      {text:'<strong>"Verão a sua face" (Ap 22:4; 1Co 13:12)</strong> — a visão beatífica: "Agora conheço em parte, mas então conhecerei como também sou conhecido."'},
+      {text:'<strong>"Reinarão pelos séculos dos séculos" (Ap 22:5)</strong> — vocação criacional restaurada (Gn 1:28): domínio criativo sobre a nova criação sob Deus — para sempre, sem fim.'},
+    ],
+    verse:'"Eis que faço novas todas as coisas... Eu sou o Alfa e o Ômega. Ao que tem sede, darei de graça da fonte da água da vida."',
+    verseRef:'Apocalipse 21:5-6',
+  },
+];
+
+// ══════════════════════════════════════════════════════════
+//  VIZ
+// ══════════════════════════════════════════════════════════
+
+// ── VIZ ──
+
+// ══ AMILENARISMO ══
+const TL_AMILL = [
+  {num:1,phase:'Inauguração do Reino',title:'Primeira Vinda de Cristo — Reino Inaugurado',color:'#50fa7b',isNow:false,
+   refs:['Mt 12:28','Cl 1:13','Ef 1:20-22'],
+   summary:'O reino de Deus chegou com a primeira vinda de Cristo. Satanás foi amarrado na cruz (Mt 12:29), a Igreja foi constituída como reino e sacerdotes (Ap 1:5-6), e Cristo reina NOW à direita do Pai. O milênio de Ap 20 é esta era presente da Igreja.',
+   events:[
+     {text:'<strong>Satanás amarrado (Mt 12:29)</strong> — na primeira vinda, Cristo entrou na casa do "homem forte" e o amarrou. O acorrentamento de Ap 20 é esta mesma realidade.'},
+     {text:'<strong>Cristo reina à direita do Pai (Ef 1:20-22)</strong> — "sujeitou todas as coisas debaixo dos seus pés". Não é um reinado futuro; está em curso agora.'},
+     {text:'<strong>Crentes são reino e sacerdotes (Ap 1:5-6)</strong> — o "reino milenar" de Ap 20 é cumprido na Igreja presente: "fizeste deles reino e sacerdotes".'},
+     {text:'<strong>Transferência para o reino (Cl 1:13)</strong> — "transportou para o reino do seu amado Filho" — verbo passado. A Igreja já vive no reino.'},
+   ],
+   verse:'"Se eu expulso demônios pelo Espírito de Deus, certamente chegou até vós o reino de Deus."',verseRef:'Mateus 12:28'},
+  {num:2,phase:'Presente',title:'Era da Igreja — O Milênio Simbólico',color:'#50fa7b',isNow:true,
+   refs:['Ap 20:1-6','2Pe 3:8','Jo 18:36','Hb 12:22'],
+   summary:'Os "mil anos" de Ap 20 representam simbolicamente o período completo entre as duas vindas de Cristo. Satanás está limitado para não enganar as nações (o Evangelho avança globalmente). Os mártires "reinam com Cristo" já no céu. "Mil anos" = período de Deus, não cronologia literal (2Pe 3:8).',
+   events:[
+     {text:'<strong>"Mil anos" = período simbólico (2Pe 3:8)</strong> — "um dia para o Senhor é como mil anos". Linguagem apocalíptica de Ap nunca deve ser lida literalmente.'},
+     {text:'<strong>Satanás "preso" = limitado (Ap 20:2-3)</strong> — ele não pode impedir o avanço do Evangelho às nações. Ainda age (1Pe 5:8), mas está restringido em seu engano global.'},
+     {text:'<strong>Mártires reinam no céu (Ap 20:4)</strong> — "vi as almas" — linguagem de estado intermediário. Os mortos em Cristo já reinam com ele nos céus agora.'},
+     {text:'<strong>A Igreja JÁ chegou ao monte Sião (Hb 12:22)</strong> — "chegastes à Jerusalém celestial". As promessas têm cumprimento espiritual presente.'},
+     {text:'<strong>Pregação global do Evangelho</strong> — o acorrentamento de Satanás permite que o Evangelho chegue a "todas as nações" (Mt 28:19).'},
+   ],
+   verse:'"O meu reino não é deste mundo; se o meu reino fosse deste mundo, os meus servos combateriam."',verseRef:'João 18:36'},
+  {num:3,phase:'Fim da Era',title:'Apostasia, Tribulação e o Anticristo',color:'#ff6b6b',
+   refs:['2Ts 2:3-8','Mt 24:9-14','Ap 13','1Jo 2:18'],
+   summary:'No fim desta era presente, a apostasia crescerá, o Anticristo se manifestará, e haverá uma tribulação final intensa. Amilenistas diferem dos pré-milenaristas na interpretação: não há período separado de 7 anos — a tribulação é a intensificação do sofrimento que a Igreja já experimenta ao longo da história.',
+   events:[
+     {text:'<strong>Soltura de Satanás (Ap 20:7-8)</strong> — por "breve tempo" no fim da era, Satanás é solto para sua última campanha de engano global.'},
+     {text:'<strong>Apostasia final (2Ts 2:3)</strong> — "o Dia do Senhor não virá sem que primeiro venha a apostasia". Abandono generalizado da fé precede imediatamente a volta de Cristo.'},
+     {text:'<strong>Anticristo revelado (2Ts 2:3-8)</strong> — "o homem da iniquidade" se manifesta e se proclama Deus. Para amilenistas, pode ser figura histórica ou simbólica do poder anticristão.'},
+     {text:'<strong>Tribulação final intensa (Mt 24:21-22)</strong> — período de sofrimento severo imediatamente antes da Segunda Vinda. Não um intervalo separado de 7 anos.'},
+   ],
+   verse:'"O Dia do Senhor não virá sem que primeiro venha a apostasia e seja revelado o homem da iniquidade."',verseRef:'2 Tessalonicenses 2:3'},
+  {num:4,phase:'O Evento Central',title:'A Segunda Vinda — Única e Final',color:'#4af0ff',
+   refs:['Mt 24:29-31','Ap 19:11-16','At 1:11','1Ts 4:16-17'],
+   summary:'Cristo retorna uma única vez — visível, corporal e glorioso. Não há arrebatamento separado antes da tribulação. A Segunda Vinda é simultaneamente: o arrebatamento dos crentes, a ressurreição dos mortos, o julgamento das nações e o início da eternidade.',
+   events:[
+     {text:'<strong>Única Segunda Vinda (Mt 24:29-31)</strong> — "logo após a tribulação... verão o Filho do Homem vindo". Arrebatamento e Segunda Vinda são o mesmo evento.'},
+     {text:'<strong>Arrebatamento simultâneo (1Ts 4:16-17)</strong> — os crentes vivos são transformados e "arrebatados" para encontrar Cristo que desce — não um evento separado 7 anos antes.'},
+     {text:'<strong>Destruição do Anticristo (2Ts 2:8)</strong> — o Senhor o destruirá "com o esplendor de sua vinda". Imediatamente na chegada de Cristo.'},
+     {text:'<strong>Gog e Magog destruídos (Ap 20:9)</strong> — a batalha final de Gog e Magog ocorre imediatamente antes da Segunda Vinda, não após mil anos futuros.'},
+   ],
+   verse:'"Eis que vem com as nuvens, e todo olho o verá, até os que o traspassaram."',verseRef:'Apocalipse 1:7'},
+  {num:5,phase:'Ressurreição e Julgamento',title:'Ressurreição Universal e Julgamento Final',color:'#ffd93d',
+   refs:['Jo 5:28-29','Mt 25:31-46','Ap 20:11-15','Dn 12:2'],
+   summary:'Na Segunda Vinda, todos os mortos ressuscitam simultaneamente — justos e ímpios juntos — e comparecem perante o Grande Trono Branco. Não há duas ressurreições separadas por mil anos. "A hora vem em que todos os que estão nos sepulcros ouvirão a sua voz" (Jo 5:28) — uma hora, um evento.',
+   events:[
+     {text:'<strong>Ressurreição única (Jo 5:28-29)</strong> — "a hora vem" (singular) — uma única ressurreição de todos: uns para vida eterna, outros para condenação. Não dois eventos separados.'},
+     {text:'<strong>Julgamento das nações (Mt 25:31-46)</strong> — segue imediatamente à Segunda Vinda. Todos são julgados: não há milênio entre a vinda e o julgamento.'},
+     {text:'<strong>Grande Trono Branco (Ap 20:11-15)</strong> — único julgamento final. A sequência de Ap 20 é recapitulação do mesmo fim, não cronologia linear.'},
+     {text:'<strong>Segunda morte (Ap 20:14-15)</strong> — destino final dos condenados: lago de fogo. Os remidos entram na eternidade.'},
+   ],
+   verse:'"A hora vem em que todos os que estão nos sepulcros ouvirão a voz do Filho de Deus; e os que fizeram o bem ressuscitarão para a ressurreição da vida."',verseRef:'João 5:28-29'},
+  {num:6,phase:'A Eternidade',title:'Novos Céus e Nova Terra',color:'#06d6a0',
+   refs:['Ap 21:1-5','Is 65:17','2Pe 3:13'],
+   summary:'O destino final de toda a redenção: novos céus e nova terra. Deus habita com os homens para sempre. Esta é a meta de toda a história — não um milênio terreno intermediário, mas a nova criação eterna imediatamente após o julgamento.',
+   events:[
+     {text:'<strong>Nova criação (Ap 21:1)</strong> — a terra purificada e renovada. Cumprimento imediato após o julgamento, sem milênio intermediário.'},
+     {text:'<strong>Deus com os homens (Ap 21:3)</strong> — presença direta e eterna de Deus, sem véu, sem intermediário. Cumprimento máximo de todas as alianças.'},
+     {text:'<strong>Sem morte, luto ou dor (Ap 21:4)</strong> — toda a maldição removida. "As primeiras coisas passaram".'},
+     {text:'<strong>Visão beatífica (Ap 22:4)</strong> — "verão a sua face" — experiência mais elevada da existência, para sempre.'},
+   ],
+   verse:'"Eis que faço novas todas as coisas... Eu sou o Alfa e o Ômega, o princípio e o fim."',verseRef:'Apocalipse 21:5-6'},
+];
+
+// ══ DISPENSACIONALISMO ══
+const TL_DISPENS = [
+  {num:1,phase:'Presente',title:'Era da Igreja — Parêntese no Plano de Israel',color:'#ff6b6b',isNow:true,
+   refs:['Ef 3:1-6','At 15:14-16','Rm 9:4-5','Mt 13:24-30'],
+   summary:'A era da Igreja é um "mistério" não revelado no AT — um parêntese entre a 69ª e 70ª semana de Daniel. Deus tem dois programas distintos e paralelos: um para Israel (nação, terra, promessas territoriais) e outro para a Igreja (corpo de Cristo, bênçãos celestiais). Esses dois programas nunca se mesclam.',
+   events:[
+     {text:'<strong>Igreja como mistério (Ef 3:3-6)</strong> — o corpo de Cristo não foi revelado no AT. Israel e Igreja são entidades eternamente distintas com destinos diferentes.'},
+     {text:'<strong>Dois povos de Deus</strong> — Israel: promessas terrestres, terra, reino davídico. Igreja: bênçãos celestiais, corpo de Cristo. Nunca confundir os dois.'},
+     {text:'<strong>Reino "em mistério" (Mt 13)</strong> — durante esta era, o reino está em forma misteriosa (trigo e joio, mostarda, levedo). O reino davídico literal aguarda o milênio.'},
+     {text:'<strong>Sinais da proximidade</strong> — retorno de judeus à terra de Israel, reconstituição do Estado de Israel (1948) como cumprimento parcial das profecias.'},
+   ],
+   verse:'"O mistério que em outras gerações não foi dado a conhecer aos filhos dos homens foi agora revelado — que os gentios são co-herdeiros."',verseRef:'Efésios 3:5-6'},
+  {num:2,phase:'Iminente',title:'Arrebatamento Pré-Tribulacional',color:'#ff9f43',
+   refs:['1Ts 4:13-18','Jo 14:1-3','Ap 4:1','1Co 15:51-52'],
+   summary:'O próximo evento profético: Cristo vem PELO sua Igreja antes da Tribulação. A Igreja é retirada da terra silenciosamente, antes dos julgamentos da ira de Deus. Esta é a "esperança abençoada" — pode ocorrer a qualquer momento, sem nenhum sinal precedente (iminência).',
+   events:[
+     {text:'<strong>Cristo vem PELO sua Igreja (1Ts 4:16-17)</strong> — os mortos em Cristo ressuscitam, os vivos são transformados e "arrebatados nas nuvens". Cristo não toca a terra — encontra a Igreja nos ares.'},
+     {text:'<strong>"Vou preparar lugar" (Jo 14:1-3)</strong> — Jesus prometeu voltar para buscar a Igreja e levá-la à casa do Pai nos céus. Cumpre-se no arrebatamento.'},
+     {text:'<strong>Ap 4:1 como tipo</strong> — "Sobe aqui" dito a João é tipo do arrebatamento. Após Ap 3 (era da Igreja), a palavra "ekklesia" desaparece de Ap 4-18 (tribulação).'},
+     {text:'<strong>Iminência</strong> — o arrebatamento pode ocorrer a qualquer momento, sem sinais prévios. Nenhuma profecia precisa se cumprir antes. "A esperança abençoada" (Tt 2:13).'},
+   ],
+   verse:'"O próprio Senhor descerá do céu com alarido... e os mortos em Cristo ressuscitarão primeiro. Depois nós, os que vivemos, seremos arrebatados."',verseRef:'1 Tessalonicenses 4:16-17'},
+  {num:3,phase:'70ª Semana de Daniel',title:'Tribulação de 7 Anos — Israel no Centro',color:'#ff5e5e',
+   refs:['Dn 9:27','Jr 30:7','Ap 6-18','2Ts 2:3-8','Ap 7:1-8'],
+   summary:'Após o arrebatamento da Igreja, a 70ª semana de Daniel começa. Este é o "tempo de angústia de Jacó" (Jr 30:7) — 7 anos centrados em Israel e Jerusalém. O Anticristo firma aliança com Israel, a quebra no meio, e instaura a "abominação da desolação". A Igreja está ausente.',
+   events:[
+     {text:'<strong>Aliança do Anticristo com Israel (Dn 9:27)</strong> — o "príncipe que há de vir" firma pacto de 7 anos com Israel, permitindo sacrifícios no Templo reconstruído.'},
+     {text:'<strong>Primeira metade: 3,5 anos de relativa paz</strong> — os 144.000 israelitas selados (Ap 7:1-8) pregam o Evangelho. Multidões se convertem (Ap 7:9-14).'},
+     {text:'<strong>No meio: Abominação da Desolação (Dn 9:27; Mt 24:15)</strong> — o Anticristo quebra o pacto, para os sacrifícios e se proclama Deus no Templo.'},
+     {text:'<strong>Grande Tribulação: 3,5 anos de terror (Ap 13)</strong> — a Besta exige adoração, implanta a marca 666, persegue judeus e convertidos. Selos, trombetas e taças de ira.'},
+     {text:'<strong>Armagedom (Ap 16:16)</strong> — nações se reúnem contra Jerusalém para a batalha final.'},
+   ],
+   verse:'"Haverá então grande tribulação, como nunca houve desde o princípio do mundo... e se aqueles dias não fossem abreviados, nenhuma carne seria salva."',verseRef:'Mateus 24:21-22'},
+  {num:4,phase:'O Clímax',title:'Segunda Vinda — Cristo com sua Igreja',color:'#4af0ff',
+   refs:['Ap 19:11-16','Zc 14:3-4','Rm 11:25-27','2Ts 2:8'],
+   summary:'No final da tribulação, Cristo retorna COM sua Igreja (já arrebatada). Os pés do Senhor tocam o Monte das Oliveiras (Zc 14:4). O Anticristo é destruído. Israel reconhece seu Messias e é salvo em massa (Zc 12:10; Rm 11:26). Este é o evento que encerra a tribulação.',
+   events:[
+     {text:'<strong>Cristo retorna COM a Igreja (Ap 19:14)</strong> — "os exércitos celestiais o seguiam, vestidos de linho fino branco". A Igreja volta com Cristo, não é buscada neste momento.'},
+     {text:'<strong>Pés no Monte das Oliveiras (Zc 14:4)</strong> — cumprimento literal. A terra se divide. Jerusalém é libertada.'},
+     {text:'<strong>Anticristo destruído (Ap 19:20; 2Ts 2:8)</strong> — a Besta e o Falso Profeta são lançados vivos no lago de fogo.'},
+     {text:'<strong>Israel convertido em massa (Zc 12:10; Rm 11:26)</strong> — o remanescente israelita olha para quem traspassou e se arrepende. "Todo o Israel será salvo."'},
+   ],
+   verse:'"Vi o céu aberto, e eis um cavalo branco... os exércitos celestiais o seguiam, vestidos de linho fino, branco e puro."',verseRef:'Apocalipse 19:11-14'},
+  {num:5,phase:'O Reino Milenial',title:'Milênio — Cumprimento Literal das Promessas a Israel',color:'#4a9eff',
+   refs:['Ap 20:4-6','Ez 40-48','Is 11:1-10','Jr 31:31-34','Zc 14:9'],
+   summary:'O milênio é o cumprimento literal e completo de TODAS as promessas do AT a Israel. Cristo reina em Jerusalém no trono de Davi. O Templo de Ezequiel é reconstruído (Ez 40-48). O sacerdócio levítico é restaurado. Israel é a nação cabeça entre as nações. As alianças abraâmica e davídica são cumpridas literalmente.',
+   events:[
+     {text:'<strong>Cristo no trono de Davi em Jerusalém</strong> — cumprimento literal da aliança davídica (2Sm 7:12-16; Lc 1:32-33). Davi ressurreto pode reinar como vice-regente.'},
+     {text:'<strong>Templo milenar (Ez 40-48)</strong> — o templo descrito com detalhe por Ezequiel é construído em Jerusalém. Sacrifícios levíticos como memorial da cruz.'},
+     {text:'<strong>Israel como nação cabeça (Is 61:6; Zc 8:23)</strong> — "dez homens de todas as línguas pegarão na aba de um judeu". Israel liderará as nações.'},
+     {text:'<strong>Paz na criação (Is 11:6-9)</strong> — lobo com cordeiro, criança brincando com cobra. Literal para dispensacionalistas.'},
+     {text:'<strong>Cumprimento de todas as alianças</strong> — abraâmica (terra), davídica (trono), mosaica (nova aliança, Jr 31) — todas cumpridas literalmente para Israel.'},
+   ],
+   verse:'"Naquele dia, o Senhor será rei sobre toda a terra; naquele dia haverá um só Senhor, e o seu nome será o único."',verseRef:'Zacarias 14:9'},
+  {num:6,phase:'Fim do Milênio',title:'Satanás Solto e Rebelião Final de Gog e Magog',color:'#ff5e5e',
+   refs:['Ap 20:7-10'],
+   summary:'Após os mil anos, Satanás é solto e engana Gog e Magog — representando as nações que viveram no milênio com obediência exterior mas sem fé genuína. O fogo devora os rebeldes. Satanás é lançado definitivamente no lago de fogo.',
+   events:[
+     {text:'<strong>Satanás solto (Ap 20:7)</strong> — para revelar que mesmo mil anos de reinado perfeito de Cristo não muda o coração humano sem regeneração.'},
+     {text:'<strong>Gog e Magog (Ap 20:8)</strong> — diferente de Ez 38-39 (pré-milenial). Esta é uma rebelião pós-milenial, simbólica da apostasia final.'},
+     {text:'<strong>Fogo do céu (Ap 20:9)</strong> — Deus intervém diretamente. Satanás no lago de fogo para sempre (Ap 20:10).'},
+   ],
+   verse:'"E o diabo, que os enganava, foi lançado no lago de fogo e enxofre... e serão atormentados de dia e de noite pelos séculos dos séculos."',verseRef:'Apocalipse 20:10'},
+  {num:7,phase:'Julgamento e Eternidade',title:'Grande Trono Branco e Estado Eterno',color:'#06d6a0',
+   refs:['Ap 20:11-15','Ap 21:1-5'],
+   summary:'O julgamento final de todos os ímpios, seguido imediatamente pela nova criação. Dispensacionalistas distinguem: a Igreja no Novo Jerusalém celestial; Israel na terra renovada como nação cabeça. Dois aspectos da eternidade, cumprindo as promessas distintas a Israel e à Igreja.',
+   events:[
+     {text:'<strong>Grande Trono Branco (Ap 20:11-15)</strong> — julgamento dos ímpios de todas as eras. O Livro da Vida determina o destino eterno.'},
+     {text:'<strong>Novos céus e nova terra (Ap 21:1)</strong> — a terra purificada para Israel; a Nova Jerusalém descendo do céu para a Igreja.'},
+     {text:'<strong>Dois aspectos da eternidade</strong> — a distinção Israel/Igreja é mantida para sempre: Israel na terra renovada, Igreja na Jerusalém celestial.'},
+   ],
+   verse:'"Eis que faço novas todas as coisas."',verseRef:'Apocalipse 21:5'},
+];
+
+// ══ PÓS-MILENARISMO ══
+const TL_POSTMILL = [
+  {num:1,phase:'Presente',title:'Era da Igreja — Reino em Expansão',color:'#ffd93d',isNow:true,
+   refs:['Mt 13:31-33','Mt 28:18-20','Sl 2:8','Is 2:2-4'],
+   summary:'Vivemos na era em que o reino de Deus cresce progressivamente como o grão de mostarda e o levedo. O Evangelho transforma indivíduos, famílias, culturas e nações. A Grande Comissão é um mandato de conquista — Cristo tem TODA a autoridade, portanto a Igreja avançará até que o mundo seja disciplinado.',
+   events:[
+     {text:'<strong>Reino crescendo (Mt 13:31-33)</strong> — o menor de todos os grãos torna-se a maior das plantas. O levedo transforma toda a massa. O domínio de Cristo avança organicamente.'},
+     {text:'<strong>Toda a autoridade (Mt 28:18)</strong> — Cristo já TEM toda a autoridade. A missão é consequência lógica: com toda a autoridade, iremos e faremos discípulos de TODAS as nações.'},
+     {text:'<strong>Herança das nações (Sl 2:8)</strong> — "pede-me e te darei as nações por herança". Cristo pediu; a herança está sendo entregue pelo avanço do Evangelho.'},
+     {text:'<strong>Nações como discípulos</strong> — não apenas indivíduos dentro das nações, mas as próprias nações sendo transformadas pela lei e pelo Evangelho.'},
+   ],
+   verse:'"Toda a autoridade me foi dada no céu e na terra. Portanto ide, fazei discípulos de todas as nações."',verseRef:'Mateus 28:18-19'},
+  {num:2,phase:'Progressão Histórica',title:'Expansão e Triunfo do Evangelho',color:'#ffd93d',
+   refs:['Is 45:22-23','Sl 72:8-11','Sl 22:27-28','Rm 11:12'],
+   summary:'Antes da volta de Cristo, o Evangelho conquistará a maioria da humanidade. Não universalismo (todos serão salvos sem exceção), mas domínio: a maioria das nações e gerações futuras viverá sob o governo de Cristo. Este é o "milênio" pós-milenarista — um período prolongado de prosperidade espiritual e moral.',
+   events:[
+     {text:'<strong>Todas as nações se voltarão (Sl 22:27)</strong> — "todas as extremidades da terra se lembrarão e se converterão ao Senhor". Promessa que guia o otimismo missionário.'},
+     {text:'<strong>Conversão de Israel (Rm 11:12)</strong> — "a plenitude deles" será riqueza imensurável. A conversão de Israel em massa desencadeará o maior avivamento da história.'},
+     {text:'<strong>Todo joelho se dobrará (Is 45:23; Fp 2:10)</strong> — cumprimento histórico e progressivo: nações se submetendo voluntariamente a Cristo.'},
+     {text:'<strong>Domínio de mar a mar (Sl 72:8)</strong> — o reinado de Cristo se estende até os confins da terra, cumprido pelo avanço missionário.'},
+     {text:'<strong>O "Milênio" pós-milenarista</strong> — não necessariamente 1000 anos literais, mas um longo período de triunfo do Evangelho antes da volta de Cristo.'},
+   ],
+   verse:'"Todas as extremidades da terra se lembrarão e se converterão ao Senhor, e todas as famílias das nações se prostrarão perante a tua face."',verseRef:'Salmo 22:27'},
+  {num:3,phase:'Fim do Milênio',title:'Apostasia Final e Gog e Magog',color:'#ff6b6b',
+   refs:['Ap 20:7-9','2Ts 2:3','Mt 24:12'],
+   summary:'Mesmo após o longo período de triunfo do Evangelho, haverá uma apostasia final quando Satanás for solto por breve tempo. Esta apostasia será intensa mas breve — Gog e Magog representam a rebelião final de minorias que nunca se submeteram genuinamente. É rapidamente destruída.',
+   events:[
+     {text:'<strong>Satanás solto "por breve tempo" (Ap 20:7)</strong> — contraste com o longo período de acorrentamento. O período de apostasia final é muito menor que o milênio de triunfo.'},
+     {text:'<strong>Apostasia final (2Ts 2:3)</strong> — a grande apostasia precede imediatamente a volta de Cristo. Mesmo após o milênio, haverá rebeldia final.'},
+     {text:'<strong>Destruição imediata (Ap 20:9)</strong> — Deus intervém rapidamente. A rebelião é esmagada. Satanás é lançado no lago de fogo.'},
+   ],
+   verse:'"Quando os mil anos se completarem, Satanás será solto da sua prisão e sairá para enganar as nações."',verseRef:'Apocalipse 20:7'},
+  {num:4,phase:'O Evento Final',title:'Segunda Vinda — Cristo Retorna para um Mundo Evangelizado',color:'#4af0ff',
+   refs:['Mt 24:14','At 3:21','Rm 11:25-27','Ap 19:11'],
+   summary:'Cristo retorna DEPOIS que o Evangelho for pregado em todo o mundo e a plenitude dos gentios houver entrado. A Segunda Vinda é precedida pelo cumprimento da Grande Comissão. O mundo ao qual Cristo retorna está amplamente disciplinado, em contraste com as visões pré-milenaristas de retorno em meio ao caos máximo.',
+   events:[
+     {text:'<strong>"Então virá o fim" (Mt 24:14)</strong> — o Evangelho pregado em todo o mundo é condição para a volta de Cristo. Pós-milenaristas: isso implica sucesso missionário global primeiro.'},
+     {text:'<strong>"Tempos de restauração de todas as coisas" (At 3:21)</strong> — Cristo permanece no céu até que a restauração seja cumprida — indicando um processo histórico longo.'},
+     {text:'<strong>Plenitude dos gentios e Israel salvo (Rm 11:25-26)</strong> — a sequência culmina com "todo o Israel será salvo" — então Cristo vem.'},
+     {text:'<strong>Segunda Vinda única e final (Ap 19:11)</strong> — não há arrebatamento separado. A vinda é gloriosa, pública e conclusiva.'},
+   ],
+   verse:'"Este Evangelho do reino será pregado em todo o mundo como testemunho a todas as nações; e então virá o fim."',verseRef:'Mateus 24:14'},
+  {num:5,phase:'Julgamento e Eternidade',title:'Ressurreição, Julgamento Final e Nova Criação',color:'#06d6a0',
+   refs:['1Co 15:51-54','Mt 25:31-46','Ap 20:11-15','Ap 21:1-5'],
+   summary:'Na Segunda Vinda, ocorrem a ressurreição universal, o julgamento final de todos e a inauguração dos novos céus e nova terra. Não há milênio futuro — o milênio JÁ ocorreu na história. A eternidade começa imediatamente após o julgamento.',
+   events:[
+     {text:'<strong>Ressurreição universal simultânea (Jo 5:28-29)</strong> — uma só ressurreição de todos na volta de Cristo.'},
+     {text:'<strong>Julgamento imediato (Mt 25:31-46)</strong> — segue diretamente a Segunda Vinda. Separação final de justos e ímpios.'},
+     {text:'<strong>Novos céus e nova terra (Ap 21:1)</strong> — imediatamente após o julgamento. Sem milênio intermediário.'},
+     {text:'<strong>"Eis que faço novas todas as coisas" (Ap 21:5)</strong> — a renovação cósmica que a Igreja preparou pelo Evangelho atinge sua completude na nova criação.'},
+   ],
+   verse:'"O reino do mundo se tornou o reino do nosso Senhor e do seu Cristo, e ele reinará pelos séculos dos séculos."',verseRef:'Apocalipse 11:15'},
+];
+
+
+// ── VIZ ──
+var W=1400,BL=490,PAD=30,BW=(W-60)/65;
+function bx(i){return PAD+i*BW;}
+function px(p){return bx(p.book);}
+
+function initViz(){
+  var al=document.getElementById('al'),bl=document.getElementById('bl');
+  var ntx=bx(39)-BW/2;
+  var divl=document.getElementById('divl');
+  divl.setAttribute('x1',ntx);divl.setAttribute('x2',ntx);
+  divl.setAttribute('y1',0);divl.setAttribute('y2',BL);
+  document.getElementById('lbl-at').setAttribute('x',ntx/2);
+  document.getElementById('lbl-nt').setAttribute('x',ntx+(W-ntx)/2);
+  var base=mkSVG('line');
+  base.setAttribute('x1',PAD);base.setAttribute('x2',W-PAD);
+  base.setAttribute('y1',BL);base.setAttribute('y2',BL);
+  base.setAttribute('stroke','#1a1a3a');base.setAttribute('stroke-width','1');
+  bl.appendChild(base);
+  BOOKS.forEach(function(b,i){
+    var x=bx(i);
+    var tk=mkSVG('line');
+    tk.setAttribute('x1',x);tk.setAttribute('x2',x);
+    tk.setAttribute('y1',BL);tk.setAttribute('y2',BL+5);
+    tk.setAttribute('class','book-tick');bl.appendChild(tk);
+    var lb=mkSVG('text');
+    lb.setAttribute('x',x);lb.setAttribute('y',BL+16);
+    lb.setAttribute('class','book-label');lb.textContent=b;bl.appendChild(lb);
+  });
+  var ids=new Set(PASSAGES.map(function(p){return p.id;}));
+  CONNECTIONS.filter(function(c){return ids.has(c[0])&&ids.has(c[1]);}).forEach(function(conn){
+    var id1=conn[0],id2=conn[1],tk=conn[2];
+    var p1=PASSAGES.find(function(p){return p.id===id1;});
+    var p2=PASSAGES.find(function(p){return p.id===id2;});
+    if(!p1||!p2)return;
+    var x1=px(p1),x2=px(p2),mx=(x1+x2)/2;
+    var cy=BL-Math.abs(x2-x1)/2*1.05;
+    var color=(THEMES[tk]&&THEMES[tk].color)||'#aaaacc';
+    var path=mkSVG('path');
+    path.setAttribute('d','M '+x1+' '+BL+' Q '+mx+' '+cy+' '+x2+' '+BL);
+    path.setAttribute('class','arc-path');
+    path.setAttribute('stroke',color);
+    path.dataset.id1=id1;path.dataset.id2=id2;
+    path.dataset.theme=tk;path.dataset.pos1=p1.pos;path.dataset.pos2=p2.pos;
+    path.addEventListener('mouseenter',function(e){showTip(e,p1,p2,tk,color);});
+    path.addEventListener('mousemove',moveTip);
+    path.addEventListener('mouseleave',hideTip);
+    path.addEventListener('click',function(){hlArc(path);showPanel(p1,tk,color);});
+    al.appendChild(path);
+  });
+  PASSAGES.forEach(function(p){
+    var color=(THEMES[p.theme]&&THEMES[p.theme].color)||'#aaa';
+    var dot=mkSVG('circle');
+    dot.setAttribute('cx',px(p));dot.setAttribute('cy',BL);
+    dot.setAttribute('r','2.5');dot.setAttribute('fill',color);dot.setAttribute('opacity','0.7');
+    dot.style.cursor='pointer';
+    dot.addEventListener('click',function(){showPanel(p,p.theme,color);});
+    al.appendChild(dot);
+  });
+}
+
+function mkSVG(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+
+var tip=document.getElementById('tip');
+function showTip(e,p1,p2,tk,color){
+  var lbl=(THEMES[tk]&&THEMES[tk].label)||tk;
+  tip.innerHTML='<strong>'+p1.ref+' &rarr; '+p2.ref+'</strong><span style="color:'+color+'">'+lbl+'</span>';
+  tip.style.display='block';moveTip(e);
+}
+function moveTip(e){tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';}
+function hideTip(){tip.style.display='none';}
+
+function hlArc(path){
+  document.querySelectorAll('.arc-path').forEach(function(a){a.classList.remove('hl');a.classList.add('dim');});
+  path.classList.remove('dim');path.classList.add('hl');
+}
+
+function showPanel(passage,tk,color){
+  var lbl=(THEMES[tk]&&THEMES[tk].label)||tk;
+  var el=document.getElementById('pbadge');
+  el.textContent=lbl;
+  el.style.cssText='background:'+color+'22;color:'+color+';border:1px solid '+color+'44;';
+  document.getElementById('pref').textContent=passage.ref;
+  document.getElementById('ppos').textContent=(POSITIONS[passage.pos]&&POSITIONS[passage.pos].label)||passage.pos;
+  var pv=document.getElementById('pverse');
+  pv.textContent=passage.verse;pv.style.borderColor=color;
+  document.getElementById('pctx').textContent=passage.context;
+  document.getElementById('phist').textContent=passage.historical;
+  var rl=document.getElementById('prel');rl.innerHTML='';
+  var ids=new Set(PASSAGES.map(function(p){return p.id;}));
+  CONNECTIONS.filter(function(c){
+    return (c[0]===passage.id||c[1]===passage.id)&&ids.has(c[0])&&ids.has(c[1]);
+  }).slice(0,5).forEach(function(c){
+    var oid=c[0]===passage.id?c[1]:c[0];
+    var other=PASSAGES.find(function(p){return p.id===oid;});
+    if(!other)return;
+    var cc=(THEMES[c[2]]&&THEMES[c[2]].color)||'#aaa';
+    var d=document.createElement('div');d.className='ri';d.style.borderLeftColor=cc;
+    d.innerHTML='<strong>'+other.ref+'</strong><span>'+((THEMES[c[2]]&&THEMES[c[2]].label)||c[2])+'</span>';
+    d.addEventListener('click',function(){showPanel(other,other.theme,(THEMES[other.theme]&&THEMES[other.theme].color)||'#aaa');});
+    rl.appendChild(d);
+  });
+  document.getElementById('detail-panel').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closePanel(){
+  document.getElementById('detail-panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  document.querySelectorAll('.arc-path').forEach(function(a){a.classList.remove('hl','dim');});
+}
+document.getElementById('panel-close').addEventListener('click',closePanel);
+document.getElementById('overlay').addEventListener('click',closePanel);
+
+var activeF='all';
+var hiddenT=new Set();
+function fok(pos,f){return f==='all'||pos==='all'||pos===f;}
+function applyF(){
+  document.querySelectorAll('.arc-path').forEach(function(path){
+    var ok=fok(path.dataset.pos1,activeF)&&fok(path.dataset.pos2,activeF)&&!hiddenT.has(path.dataset.theme);
+    path.classList.toggle('dim',!ok);
+    if(!ok)path.classList.remove('hl');
+  });
+}
+document.querySelectorAll('.filter-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');activeF=btn.dataset.f;applyF();
+  });
+});
+
+function buildLegend(){
+  var c=document.getElementById('leg');
+  Object.keys(THEMES).forEach(function(key){
+    var t=THEMES[key];
+    var item=document.createElement('div');item.className='legend-item active';
+    item.innerHTML='<div class="legend-dot" style="background:'+t.color+'"></div>'+t.label;
+    item.addEventListener('click',function(){
+      if(hiddenT.has(key)){hiddenT.delete(key);item.classList.add('active');}
+      else{hiddenT.add(key);item.classList.remove('active');}
+      applyF();
+    });
+    c.appendChild(item);
+  });
+}
+
+function buildList(){
+  var c=document.getElementById('grps');
+  var groups=[
+    {key:'all',    label:'Todas as Posições',         color:'#ffffff'},
+    {key:'premill',label:'Pré-Milenarismo Histórico', color:'#4a9eff'},
+    {key:'amill',  label:'Amilenarismo',              color:'#50fa7b'},
+    {key:'dispens',label:'Dispensacionalismo',        color:'#ff6b6b'},
+    {key:'postmill',label:'Pós-Milenarismo',          color:'#ffd93d'},
+  ];
+  groups.forEach(function(g){
+    var plist=PASSAGES.filter(function(p){return p.pos===g.key;});
+    if(!plist.length)return;
+    var div=document.createElement('div');div.className='pg';
+    div.innerHTML='<div class="ph2"><div class="pdot" style="background:'+g.color+'"></div><div class="pn">'+g.label+'</div><div class="pc">'+plist.length+' passagens</div></div><div class="pgrid" id="grid-'+g.key+'"></div>';
+    c.appendChild(div);
+    var grid=div.querySelector('#grid-'+g.key);
+    plist.forEach(function(p){
+      var col=(THEMES[p.theme]&&THEMES[p.theme].color)||'#aaa';
+      var card=document.createElement('div');card.className='pcard';card.style.borderLeftColor=col;
+      card.innerHTML='<div class="pref">'+p.ref+'</div><div class="pth">'+((THEMES[p.theme]&&THEMES[p.theme].label)||p.theme)+'</div><div class="ptx">'+p.verse+'</div>';
+      card.addEventListener('click',function(){showPanel(p,p.theme,col);});
+      grid.appendChild(card);
+    });
+  });
+}
+
+// ── TIMELINE (multi-position) ──
+var TL_MAP = {
+  premill: {data: null, color:'#4a9eff', label:'Pré-Milenarismo Histórico'},
+  amill:   {data: null, color:'#50fa7b', label:'Amilenarismo'},
+  dispens: {data: null, color:'#ff6b6b', label:'Dispensacionalismo'},
+  postmill:{data: null, color:'#ffd93d', label:'Pós-Milenarismo'},
+};
+
+function initTLMap(){
+  TL_MAP.premill.data  = TIMELINE;
+  TL_MAP.amill.data    = TL_AMILL;
+  TL_MAP.dispens.data  = TL_DISPENS;
+  TL_MAP.postmill.data = TL_POSTMILL;
+}
+
+var activeTL = 'premill';
+
+function buildTLTabs(){
+  var wrap=document.getElementById('tl-tabs');
+  Object.keys(TL_MAP).forEach(function(key){
+    var m=TL_MAP[key];
+    var btn=document.createElement('button');
+    btn.className='tl-tab'+(key===activeTL?' active':'');
+    btn.style.setProperty('--tc', m.color);
+    btn.textContent=m.label;
+    btn.dataset.tl=key;
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.tl-tab').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+      activeTL=key;
+      renderTL(key);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderTL(key){
+  var c=document.getElementById('tlc');
+  c.innerHTML='';
+  var data=TL_MAP[key].data;
+  data.forEach(function(ev,idx){
+    var last=idx===data.length-1;
+    var refs=ev.refs.map(function(r){return '<span class="tlrc">'+r+'</span>';}).join('');
+    var evts=ev.events.map(function(e){return '<li><span>'+e.text+'</span></li>';}).join('');
+    var now=ev.isNow?'<div class="now"><div class="nowd"></div>Você está aqui</div>':'';
+    var line=last?'':'<div class="tlv" style="background:'+ev.color+'"></div>';
+    var item=document.createElement('div');item.className='tli';
+    item.innerHTML='<div class="tls"><div class="tln" style="background:'+ev.color+'18;border-color:'+ev.color+';color:'+ev.color+'">'+ev.num+'</div>'+line+'</div>'
+      +'<div class="tlc" style="border-left-color:'+ev.color+'" id="tli'+idx+'">'+now
+      +'<div class="tlp" style="color:'+ev.color+'">'+ev.phase+'</div>'
+      +'<div class="tlt">'+ev.title+'</div>'
+      +'<div class="tlr">'+refs+'</div>'
+      +'<div class="tlsm">'+ev.summary+'</div>'
+      +'<div class="tlb" id="tlb'+idx+'"><ul class="tle">'+evts+'</ul>'
+      +'<div class="tlq" style="border-color:'+ev.color+'">&ldquo;'+ev.verse+'&rdquo;<cite>&mdash; '+ev.verseRef+'</cite></div></div>'
+      +'<div class="tltg" id="tltg'+idx+'" style="color:'+ev.color+'">&#9656; Ver detalhes</div>'
+      +'</div>';
+    c.appendChild(item);
+    item.querySelector('#tli'+idx).addEventListener('click',function(){
+      var body=document.getElementById('tlb'+idx);
+      var tog=document.getElementById('tltg'+idx);
+      var open=body.classList.toggle('open');
+      tog.innerHTML=open?'&#9662; Recolher':'&#9656; Ver detalhes';
+    });
+  });
+  var sp=document.createElement('div');sp.style.height='60px';c.appendChild(sp);
+}
+
+buildLegend();initViz();buildList();initTLMap();buildTLTabs();renderTL('premill');
+
+</script>
+</body>
+</html>
