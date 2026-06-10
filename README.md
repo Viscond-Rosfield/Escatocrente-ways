@@ -2,7 +2,7 @@
 
 > Visualização interativa das conexões proféticas do Gênesis ao Apocalipse, com linha do tempo dos eventos escatológicos segundo as quatro principais posições do protestantismo.
 
-**[→ Ver online](https://seu-usuario.github.io/escatologia/)**
+[**[→ Ver online](https://seu-usuario.github.io/escatologia/)**](https://viscond-rosfield.github.io/Escatocrente-ways/)
 
 ---
 
